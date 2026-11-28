@@ -40,7 +40,7 @@ set in `forge.toml`, not in the mission.
 | Forge cloud runs | Where missions execute | Built |
 | Hands | Run tools on the user's machine | Built (files) |
 | MCP wrapper | Forge inside the user's own agent | Built |
-| Flight recorder | Durable, full-fidelity run record | Designing: [Phase 78](../phases/phase-78-run-detail-capture.md) |
+| Flight recorder | Read-only view of a run's existing event stream | Telemetry decided, viewer to design: [Phase 78](../phases/phase-78-run-detail-capture.md) |
 | Code-execution isolation | Mission code never reaches platform keys or other users' runs | Research only: [references](code-execution-isolation-references.md) |
 
 ## Stage 1 — MVP
