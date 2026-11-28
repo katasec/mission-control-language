@@ -7,13 +7,13 @@
 
 | | |
 |---|---|
-| **NEXT STEP** | [Phase 78](phases/phase-78-run-detail-capture.md): close its open questions, then build the recorder and the Jobs viewer. The Stage 1 build ([Phase 79 Q9](phases/phase-79-product-focus.md#open-questions)) follows it. |
+| **NEXT STEP** | [Phase 78](phases/phase-78-run-detail-capture.md): telemetry is decided; the viewer design is the next discussion. The Stage 1 build ([Phase 79 Q9](phases/phase-79-product-focus.md#open-questions)) follows it. |
 
 ## Active phases
 
 | Phase | Status |
 |---|---|
-| [Phase 78 — Full-fidelity run detail](phases/phase-78-run-detail-capture.md) | Draft design, open questions block the build. |
+| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Telemetry decided; viewer design deferred. |
 | [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
 
 ## Design docs
