@@ -2,8 +2,7 @@
 
 > **Status: DRAFT design, not build-ready.** Written 2026-11-10 from a code read of forge-mcl
 > `68c0846`, forge-runner `12e0081`, forge-conversations `33b66ef`, forge-client `2caee9b`, and one
-> live run. The open questions in [§5](#5-open-questions) block the handoff. Not linked from
-> `plan.md` yet.
+> live run. The open questions in [§5](#5-open-questions) block the handoff.
 
 ## Goal
 

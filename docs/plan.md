@@ -3,16 +3,17 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-11-19)
+## Now (2026-11-28)
 
 | | |
 |---|---|
-| **NEXT STEP** | Stage 1 build: a new phase, not created yet. Scope and "done when": [Phase 79 Q9](phases/phase-79-product-focus.md#open-questions). |
+| **NEXT STEP** | [Phase 78](phases/phase-78-run-detail-capture.md): close its open questions, then build the recorder and the Jobs viewer. The Stage 1 build ([Phase 79 Q9](phases/phase-79-product-focus.md#open-questions)) follows it. |
 
 ## Active phases
 
 | Phase | Status |
 |---|---|
+| [Phase 78 — Full-fidelity run detail](phases/phase-78-run-detail-capture.md) | Draft design, open questions block the build. |
 | [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
 
 ## Design docs
