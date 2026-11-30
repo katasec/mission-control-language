@@ -1,5 +1,8 @@
 # Phase 78.1 — Project names
 
+> **Status:** The hosted viewer and API are live. A local native CLI build passed the hosted
+> create, run, and rename check. GitHub Packages blocks the standard CLI release.
+
 ## Decisions
 
 | Area | Decision |
@@ -11,6 +14,13 @@
 | Persistence | The Conversation Host owns the metadata in the existing Azure Table `forgeconversationevents`. Use the existing member/project partition, row `1-project` with string property `Name`. Run summaries keep their `0-` rows. Rename commits the name and a `2-rename-{commandId:N}` receipt containing `Name` in one table transaction. Replaying a receipt returns its original accepted name without replacing a newer name. Concurrent distinct renames are ordered by successful commit. Seed uses insert-only, so an older checkout cannot undo a rename. |
 | Reads and rollout | Keep legacy `GET /mission-projects` compatible. Add `GET /mission-project-summaries` returning `MissionProjectSummary[]` for the member's projects with runs, and `GET /mission-projects/{projectId}/name` returning `MissionProjectSummary` with a null name when there is no metadata in the calling member's partition. Exclude non-run rows from run reads. Deploy Host first, then ForgeAPI and ForgeUI, then release the CLI with the updated client packages. |
 | ForgeUI | Keep the approved list and breadcrumb layout and the [UI design system](../design/ui-design-system.md). Display the name and secondary short ID in the picker. Use the name in the project title and breadcrumbs. Legacy projects show `Project <short-id>` in the picker and the short ID in breadcrumbs. GUID links, list ordering, and run ownership checks stay in place. |
+
+Metadata and receipt entities carry `SummaryJson` as literal JSON `null` so the previous Host
+version can still read the partition during a rollback. The updated Host filters runs by row key.
+
+The optional project name read on a run page falls back to the short ID if the endpoint is
+unavailable, times out, or returns an invalid payload. Log the failed read. Request cancellation
+and authorization failures still go through the existing viewer boundary.
 
 ## Boundaries and verification
 
@@ -47,3 +57,16 @@ fresh directory and a real mission. Create a named project, verify the manifest 
 and inspect the live signed-in Projects page and run breadcrumb. Rename it, launch again with
 the original manifest, and verify the new name and unchanged links in the live browser. Check a
 legacy project still renders by ID. Record exact versions and observations here.
+
+## Evidence
+
+| Component | Observation |
+|---|---|
+| Conversation Host | [forge-conversations#35](https://github.com/katasec/forge-conversations/pull/35) passed 361 local tests and [package CI](https://github.com/katasec/forge-conversations/actions/runs/46418607394). [Published Contracts 0.17.0](https://github.com/katasec/forge-conversations/actions/runs/46419403704). [Host rollout](https://github.com/katasec/forge-infra/pull/74) [applied](https://github.com/katasec/forge-infra/actions/runs/46419937479); `0.14.0` reached `ca-forge-conversation-host-dev--0000023`. |
+| ForgeAPI | [forge-platform#25](https://github.com/katasec/forge-platform/pull/25) passed 145 local tests with official Contracts 0.17.0. [Image CI](https://github.com/katasec/forge-platform/actions/runs/46420447671) published `0.11.0`. |
+| Shared client | [forge-client#27](https://github.com/katasec/forge-client/pull/27) passed 119 local tests with official Contracts 0.17.0 and [CI](https://github.com/katasec/forge-client/actions/runs/46420379946). The corrected dependency-free Client.Contracts package passed a normal pack and audit in [forge-client#28](https://github.com/katasec/forge-client/pull/28). |
+| Local CLI | [forge-mcl#118](https://github.com/katasec/forge-mcl/pull/118) built cleanly and passed 682 tests with audited staging packages. The running CLI created both an explicit and a folder-default name, retained the same GUID, and preserved existing manifest bytes on repeat create. The macOS ARM64 Native AOT build printed its source SHA and both project commands’ help. |
+| Local viewer | [forge-rooms#8](https://github.com/katasec/forge-rooms/pull/8) passed four tests. A signed-in browser using development identity, disposable Postgres, and a scripted Host verified the named project and short ID, the legacy card, the project title and run breadcrumb, and a completed timeline and answer when the name endpoint returned 503. |
+| Hosted rollout | [forge-infra#75](https://github.com/katasec/forge-infra/pull/75) [applied](https://github.com/katasec/forge-infra/actions/runs/46422983407). ForgeAPI `0.11.0` reached `ca-forge-api-dev--0000021` and ForgeUI `0.10.0` reached `ca-forge-ui-dev--0000031`. [ForgeUI image CI](https://github.com/katasec/forge-rooms/actions/runs/46422243245) could not read the private Contracts feed. The release Dockerfile built exact merged source `3e3378c` via the ACR operator path. Registry digest `sha256:029d44d0a30c247fd83b0c63335dac3044b9acaef749bf55eb0fc2a4076d7ab0`. |
+| Hosted check with a local native build | macOS ARM64 CLI `0.0.0-dev+229d6240ab7dad22a84bc383ef8ec1754cb4b980` used the normal ForgeAPI and platform key. The first `forge run` wrote `hello is awesome` and Safari showed its final answer and `Project Naming Check`. `forge project rename` returned `Project Naming Verified` and the manifest hash stayed unchanged. A second run from that manifest wrote `hello again is awesome`, and Safari showed both completed runs (`d2ef7695`, `fdee8e6b`) under the same project and the new name on the original run URL. The picker showed the short ID `559472cb` with the name and an older unnamed project by ID. The local CLI build used audited staging packages. |
+| Open release | [Client 0.21.0 publication](https://github.com/katasec/forge-client/actions/runs/46420713025) got HTTP 403 for the organization’s package billing limit on two attempts. [Client.Contracts 0.8.0](https://github.com/katasec/forge-client/actions/runs/46422537527) reached the upload and hit the same limit after the packing fix. Merge the CLI after both official client packages are available and its normal build has passed. The published CLI default-path acceptance remains open. |
