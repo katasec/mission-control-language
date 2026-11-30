@@ -7,13 +7,13 @@
 
 | | |
 |---|---|
-| **NEXT STEP** | Build the approved projects-first viewer in [Phase 78](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
+| **NEXT STEP** | Prepare the hosted rollout and acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
 
 ## Active phases
 
 | Phase | Status |
 |---|---|
-| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Telemetry verified; projects-first viewer approved. |
+| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Projects-first viewer verified locally; hosted rollout pending. |
 | [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
 
 ## Design docs

@@ -1,7 +1,7 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** telemetry verified (2026-11-28). Projects-first viewer and member-only access approved
-> (2026-11-30). Start with the Host's member-scoped project discovery.
+> **Status:** projects-first viewer and authenticated reads pass local verification (2026-11-30).
+> Code is in draft PRs. Hosted rollout and two-account acceptance are pending.
 
 ## Decision: telemetry is the stream the client already receives
 
@@ -46,6 +46,11 @@ finish replay and release the connection after that event has been received.
 - Each page owns its read state and uses one server-side read client. The detail page owns the
   sequence cursor and selected event. It preserves a member's selection during live updates,
   cancels reads when navigation changes, and renders tool arguments and output as encoded text.
+- ForgeUI binds the cached member to the current issuer and subject and clears the viewer on an
+  authentication-state change. Blazor rejects circuit reconnect and resume before a new connection
+  can receive a prior circuit's render batches. Reload starts a fresh authenticated circuit and
+  reads the run history again. A Conversation Host stream interruption on an active circuit
+  keeps the last loaded events. [Blazor SignalR reconnection](https://learn.microsoft.com/aspnet/core/blazor/fundamentals/signalr?view=aspnetcore-10.0)
 
 ## Ownership
 
@@ -59,20 +64,46 @@ finish replay and release the connection after that event has been received.
   identity to viewer reads. The CLI keeps the existing platform-key route through ForgeAPI.
   ForgeUI needs no conversation datastore credentials and no CLI platform key.
 
-### Open decisions for authenticated reads
+### Authenticated read contract
 
-| Decision | Design to settle |
+The browser uses ForgeUI's existing session. ForgeUI sends a fresh request to the internal
+Conversation Host with the session member ID and an app-only Entra access token. ForgeAPI and
+the runner also authenticate their existing Host reads. The Host validates the token signature,
+expiry, workforce-tenant issuer, dedicated GUID audience, app-only `idtyp=app` claim and the
+allowlisted managed identity `oid`. Every data route applies its caller policy before reading the
+server-provided member header. Missing or invalid tokens return 401. A valid identity outside the
+route policy receives 403. The Host still scopes data to the member. [JWT bearer authentication](https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0) · [Microsoft Entra claims validation](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation)
+
+| Host read | Allowed calling services | Response |
+|---|---|---|
+| `GET /mission-projects` | ForgeUI | JSON array of project GUIDs from the member's directory. |
+| `GET /mission-conversations/{projectId}` | ForgeUI, ForgeAPI | Existing `ListMissionConversationsResponse`. |
+| `GET /conversations/{conversationId}` and `/events?after={sequence}` | ForgeUI, ForgeAPI | Existing `GetConversationResponse` and the ordered SSE `ConversationEvent` stream. |
+| `POST /mission-hands/work` | ForgeAPI | Existing Hands work contract. |
+| Conversation body and content reads | forge-runner | Existing runner read contracts. |
+
+Use the deployed user-assigned identities with `ManagedIdentityCredential`. Each sender uses
+`ConversationHostBaseUrl`, `ConversationHostAuth:Audience` (the API resource client ID) and
+`ConversationHostAuth:ClientId` (that sender's managed identity client ID). Request
+`api://{audience}/.default`. Host settings are `ConversationReadAuth:TenantId`, `:Audience`,
+`:ViewerPrincipalId`, `:ApiPrincipalId` and `:RunnerPrincipalId`. Provision the API resource in
+the Azure workforce tenant with v2 access tokens and the `idtyp` access-token claim. Configure and
+roll out the ForgeAPI and runner token senders before switching the Host read routes to require
+tokens, then release the viewer. The Host's Table and Blob roles stay with its own identity.
+[Managed identity](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/user-assigned-managed-identity)
+
+The picker displays the first eight characters of each project ID in this slice. The full ID
+remains the route key. Use the pinned launch's root mission name for the run label when present
+and the conversation ID otherwise. Display-name metadata requires its own product change.
+
+## Delivery
+
+| Slice | Evidence and remaining work |
 |---|---|
-| Workload authentication | Use the existing Azure managed identities for ForgeUI, ForgeAPI, and the runner. Proposed Host policy validates an Entra workload token for a dedicated audience and permits each identity only the routes it needs. Install token senders before enforcing the policy across the Host read routes. Confirm workforce-tenant registration and the principal policy before handoff. [Validate claims](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation) · [Managed identity](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/user-assigned-managed-identity) |
-| Project label | The project declaration and Host directory currently carry the project ID. Choose the display-name source and behavior for existing projects before extending the contract. |
-
-## Build order
-
-| Slice | Work and verification |
-|---|---|
-| Host project discovery | Verified locally in [forge-conversations#34](https://github.com/katasec/forge-conversations/pull/34) (draft). The member-scoped [Table query](https://learn.microsoft.com/en-us/rest/api/storageservices/designing-a-scalable-partitioning-strategy-for-azure-table-storage) passed the two-member Azurite regression and the 348-test Host suite with zero build warnings. Independent review passed. Default-path acceptance is N/A for this internal slice, which adds no endpoint. |
-| Authenticated viewer reads | Lock the workload authentication configuration and project display-name source before implementing the internal API. Reuse member-scoped project runs, snapshots, and event replay. |
-| ForgeUI pages | Wire the approved screens and run states to the authenticated read contract. Show an empty state for no projects or runs, an explicit retryable error for a failed read, and the last loaded events on stream interruption. Reconnect from the last applied sequence. |
+| Conversation Host | [forge-conversations#34](https://github.com/katasec/forge-conversations/pull/34). Zero warnings, 357 local tests and independent review passed. Covers existing directory rows, project isolation, JWT and caller policies, and owner-only snapshot and SSE reads. The [package verification job](https://github.com/katasec/forge-conversations/actions/runs/46358500505/job/141648069779) failed at artifact upload because storage quota is full. |
+| Token senders | [forge-platform#24](https://github.com/katasec/forge-platform/pull/24) and [forge-runner#37](https://github.com/katasec/forge-runner/pull/37). Zero warnings and 140 ForgeAPI/Billing plus 130 runner tests passed locally. Runner [verification](https://github.com/katasec/forge-runner/actions/runs/46359491614) and [packaging](https://github.com/katasec/forge-runner/actions/runs/46359491624) hit the same artifact storage quota. |
+| ForgeUI | [forge-rooms#6](https://github.com/katasec/forge-rooms/pull/6). Zero warnings, four repository tests, and independent review passed. Controlled browser check with development sign-in, disposable Postgres, and a scripted Host confirmed the project list, terminal replay, failed tool details, escaped output, foreign and mismatched run denial, and rejection of a previous account's retained circuit during a running stream. Host SSE retries resume from the last applied event. |
+| Hosted rollout | Bootstrap the dedicated Entra API registration and service principal in the workforce tenant. The Terraform CI identity has no Graph app-role assignment or direct directory role. Set the non-secret application ID and existing managed identity IDs through the normal forge-infra PR path. Deploy token senders, then the protected Host, then ForgeUI. Confirm the default path in the browser and verify a normal CLI run. |
 
 ## Earlier concept mockups
 
