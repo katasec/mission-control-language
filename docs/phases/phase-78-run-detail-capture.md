@@ -3,6 +3,8 @@
 > **Status:** ForgeUI 0.9.1 is live. A signed-in browser verified the projects-first entry, run IDs,
 > and completed run layout on 2026-11-30. See Open acceptance for the remaining checks.
 
+[Project names](phase-78.1-project-names.md) covers naming, rename, and rollout.
+
 ## Decision: telemetry is the stream the client already receives
 
 `forge run` already receives everything a run does. Nothing new is captured on the server.

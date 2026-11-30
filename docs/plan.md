@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| **NEXT STEP** | Finish hosted acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
+| **NEXT STEP** | Deliver project names and finish hosted acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
 
 ## Active phases
 
