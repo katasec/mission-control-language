@@ -70,9 +70,9 @@ finish replay and release the connection after that event has been received.
 
 | Slice | Work and verification |
 |---|---|
-| Host project discovery | Extend `IProjectMissionConversationDirectoryStore` with `Task<Guid[]> ReadProjectIdsAsync(Guid memberId, CancellationToken ct)`. Query the existing directory with a [PartitionKey range](https://learn.microsoft.com/en-us/rest/api/storageservices/designing-a-scalable-partitioning-strategy-for-azure-table-storage). Start at the exact member prefix ending in `:` and stop before the same prefix ending in `;`. Select only partition keys, parse and deduplicate project IDs, and return them in ID order. The Host owns this read and propagates storage failure. Verify two members with overlapping project IDs, multiple runs in one project, and an empty member. Default-path acceptance is N/A for this internal slice, which adds no endpoint. |
+| Host project discovery | Verified locally in [forge-conversations#34](https://github.com/katasec/forge-conversations/pull/34) (draft). The member-scoped [Table query](https://learn.microsoft.com/en-us/rest/api/storageservices/designing-a-scalable-partitioning-strategy-for-azure-table-storage) passed the two-member Azurite regression and the 348-test Host suite with zero build warnings. Independent review passed. Default-path acceptance is N/A for this internal slice, which adds no endpoint. |
 | Authenticated viewer reads | Lock the workload authentication configuration and project display-name source before implementing the internal API. Reuse member-scoped project runs, snapshots, and event replay. |
-| ForgeUI pages | Wire the four approved screens to the authenticated read contract. Show an empty state for no projects or runs, an explicit retryable error for a failed read, and the last loaded events on stream interruption. Reconnect from the last applied sequence. |
+| ForgeUI pages | Wire the approved screens and run states to the authenticated read contract. Show an empty state for no projects or runs, an explicit retryable error for a failed read, and the last loaded events on stream interruption. Reconnect from the last applied sequence. |
 
 ## Earlier concept mockups
 
