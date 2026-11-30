@@ -3,17 +3,17 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-11-28)
+## Now (2026-11-30)
 
 | | |
 |---|---|
-| **NEXT STEP** | [Phase 78](phases/phase-78-run-detail-capture.md): telemetry is decided; the viewer design is the next discussion. The Stage 1 build ([Phase 79 Q9](phases/phase-79-product-focus.md#open-questions)) follows it. |
+| **NEXT STEP** | Build the approved projects-first viewer in [Phase 78](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
 
 ## Active phases
 
 | Phase | Status |
 |---|---|
-| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Telemetry decided; viewer design deferred. |
+| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Telemetry verified; projects-first viewer approved. |
 | [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
 
 ## Design docs

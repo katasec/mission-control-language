@@ -1,7 +1,7 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** telemetry decided (2026-11-28). The viewer's design is deferred to a later
-> discussion. This replaces the 2026-11-10 draft, which added server-side capture; git keeps it.
+> **Status:** telemetry verified (2026-11-28). Projects-first viewer and member-only access approved
+> (2026-11-30). Start with the Host's member-scoped project discovery.
 
 ## Decision: telemetry is the stream the client already receives
 
@@ -21,18 +21,43 @@ Tokens and cost are not needed for the current goal.
 Verified 2026-11-28: run `ebe1ec91-0f0e-53f9-8a7e-79ef629636a7` read through ForgeAPI
 (`GetConversation`, `StreamConversationEvents`) returned all 11 events with every field above.
 
-## Viewer — deferred
+## Approved viewer
 
-The viewer stays ([product.md](../design/product.md#stage-1--mvp)); its design is a later
-discussion. Facts found so far, for that discussion:
+Use ForgeUI's signed-in shell and the [UI design system](../design/ui-design-system.md). The viewer
+is read-only. Missions start and rerun from the CLI.
 
-| Fact | Source |
+| Screen | Approved behavior | Visual reference |
+|---|---|---|
+| Projects | The Runs tab opens a project picker sourced from the signed-in member's mission conversations. | [Projects](../images/phase-78/approved-projects.webp) |
+| Project runs | Show the selected project's runs, newest update first. Each row shows the mission, status, and update time. Opening a row preserves project context. | [Project runs](../images/phase-78/approved-project-runs.webp) |
+| Failed run | Open the failed event by default, with its reason and any recorded tool arguments and result. The timeline lets the member inspect earlier and later events. | [Failed](../images/phase-78/approved-run-failed.webp) |
+| Completed run | Open the final answer by default. Earlier expert responses and tool calls remain selectable. | [Completed](../images/phase-78/approved-run-completed.webp) |
+| Running run | Open the active event by default. Show in-flight tool arguments and the waiting state until a result arrives. A member can inspect earlier events while the timeline updates. | [Running](../images/phase-78/approved-run-running.webp) |
+
+The live stream continues beyond run completion. Use the terminal snapshot's `lastSequence` to
+finish replay and release the connection after that event has been received.
+
+## Ownership
+
+- ForgeUI resolves the member server-side from the authenticated session. All project, run, and
+  event reads use that member. Project and conversation IDs identify records within the member's
+  scope.
+- The internal Conversation Host owns the directory and conversation state in Table and Blob.
+  Keep the existing member-scoped directory and conversation lookups. Foreign project lists
+  reveal no runs. Foreign and unknown conversation detail and event streams both return not found.
+- ForgeUI calls a trusted internal Host read contract using its service identity. Scope the
+  identity to viewer reads. The CLI keeps the existing platform-key route through ForgeAPI.
+  ForgeUI needs no conversation datastore credentials and no CLI platform key.
+
+## Build order
+
+| Slice | Work and verification |
 |---|---|
-| ForgeAPI accepts only a platform key; ForgeUI signs members in with a cookie and calls only Billing today | forge-platform `PlatformKeyAuth.cs`; forge-rooms `Program.cs` |
-| `ListMissionConversations` takes one `ProjectId`; no route lists a member's projects | forge-platform `ConversationEndpoints.cs:58-61` |
-| The event stream stays open after a run ends; the snapshot's `lastSequence` says where it ends | Live read, 2026-11-28 |
+| Host project discovery | Extend `IProjectMissionConversationDirectoryStore` with `Task<Guid[]> ReadProjectIdsAsync(Guid memberId, CancellationToken ct)`. Query the existing directory with a [PartitionKey range](https://learn.microsoft.com/en-us/rest/api/storageservices/designing-a-scalable-partitioning-strategy-for-azure-table-storage). Start at the exact member prefix ending in `:` and stop before the same prefix ending in `;`. Select only partition keys, parse and deduplicate project IDs, and return them in ID order. The Host owns this read and propagates storage failure. Verify two members with overlapping project IDs, multiple runs in one project, and an empty member. Default-path acceptance is N/A for this internal slice, which adds no endpoint. |
+| Authenticated viewer reads | Lock the workload authentication configuration and project display-name source before implementing the internal API. Reuse member-scoped project runs, snapshots, and event replay. |
+| ForgeUI pages | Wire the four approved screens to the authenticated read contract. Show an empty state for no projects or runs, an explicit retryable error for a failed read, and the last loaded events on stream interruption. Reconnect from the last applied sequence. |
 
-## Mockups (high-level reference, not final)
+## Earlier concept mockups
 
 Shared by the operator on 2026-11-14.
 
@@ -48,4 +73,10 @@ Shared by the operator on 2026-11-14.
 
 ## Done when
 
-Set in the viewer discussion.
+On the published ForgeUI at `https://forge.katasec.com/` and the normal hosted Conversation Host,
+sign in, open Runs, and choose a project populated by real `forge run` invocations. Compare the
+approved screens and run states in a browser. Confirm that a second test member sees only
+their projects and runs, and receives not found for the first member's run and event stream.
+Confirm that a finished run replays through its terminal sequence and a running run displays
+new events. For an interrupted read, verify that the existing timeline stays visible and retry
+resumes from the last applied event.
