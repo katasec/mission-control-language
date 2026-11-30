@@ -37,6 +37,16 @@ is read-only. Missions start and rerun from the CLI.
 The live stream continues beyond run completion. Use the terminal snapshot's `lastSequence` to
 finish replay and release the connection after that event has been received.
 
+### ForgeUI layout and state
+
+- Keep Account at `/` and `/account`. Add Runs to the existing signed-in navigation.
+- Use `/runs` for the picker, `/runs/{projectId}` for the project list, and
+  `/runs/{projectId}/{conversationId}` for detail. The authenticated run snapshot must match the
+  route's project before the page opens its event stream.
+- Each page owns its read state and uses one server-side read client. The detail page owns the
+  sequence cursor and selected event. It preserves a member's selection during live updates,
+  cancels reads when navigation changes, and renders tool arguments and output as encoded text.
+
 ## Ownership
 
 - ForgeUI resolves the member server-side from the authenticated session. All project, run, and
@@ -48,6 +58,13 @@ finish replay and release the connection after that event has been received.
 - ForgeUI calls a trusted internal Host read contract using its service identity. Scope the
   identity to viewer reads. The CLI keeps the existing platform-key route through ForgeAPI.
   ForgeUI needs no conversation datastore credentials and no CLI platform key.
+
+### Open decisions for authenticated reads
+
+| Decision | Design to settle |
+|---|---|
+| Workload authentication | Use the existing Azure managed identities for ForgeUI, ForgeAPI, and the runner. Proposed Host policy validates an Entra workload token for a dedicated audience and permits each identity only the routes it needs. Install token senders before enforcing the policy across the Host read routes. Confirm workforce-tenant registration and the principal policy before handoff. [Validate claims](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation) · [Managed identity](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/user-assigned-managed-identity) |
+| Project label | The project declaration and Host directory currently carry the project ID. Choose the display-name source and behavior for existing projects before extending the contract. |
 
 ## Build order
 
