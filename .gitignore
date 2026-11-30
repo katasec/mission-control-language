@@ -1,3 +1,6 @@
+# Local playbook runs
+/docs/playbooks/runs/
+
 src/**/bin/
 src/**/obj/
 .fms/
