@@ -1,7 +1,7 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** projects-first viewer and authenticated reads pass local verification (2026-11-30).
-> ForgeUI 0.9.0 is live. The signed-in browser check passed for one account. The live second-account check and active status label remain open.
+> **Status:** ForgeUI 0.9.1 is live. A signed-in browser verified the projects-first entry, run IDs,
+> and completed run layout on 2026-11-30. See Open acceptance for the remaining checks.
 
 ## Decision: telemetry is the stream the client already receives
 
@@ -28,8 +28,8 @@ is read-only. Missions start and rerun from the CLI.
 
 | Screen | Approved behavior | Visual reference |
 |---|---|---|
-| Projects | The Runs tab opens a project picker sourced from the signed-in member's mission conversations. | [Projects](../images/phase-78/approved-projects.webp) |
-| Project runs | Show the selected project's runs, newest update first. Each row shows the mission, status, and update time. Opening a row preserves project context. | [Project runs](../images/phase-78/approved-project-runs.webp) |
+| Projects | A normal sign-in opens the project picker at `/runs`, sourced from the signed-in member's mission conversations. The Runs tab returns to the same picker. | [Projects](../images/phase-78/approved-projects.webp) |
+| Project runs | Show the selected project's runs, newest update first. Each row shows the mission, its short run ID, one current status, and update time. Repeated launches of the same mission remain separate rows. Opening a row preserves project context. | [Project runs](../images/phase-78/approved-project-runs.webp) |
 | Failed run | Open the failed event by default, with its reason and any recorded tool arguments and result. The timeline lets the member inspect earlier and later events. | [Failed](../images/phase-78/approved-run-failed.webp) |
 | Completed run | Open the final answer by default. Earlier expert responses and tool calls remain selectable. | [Completed](../images/phase-78/approved-run-completed.webp) |
 | Running run | Open the active event by default. Show in-flight tool arguments and the waiting state until a result arrives. A member can inspect earlier events while the timeline updates. | [Running](../images/phase-78/approved-run-running.webp) |
@@ -39,7 +39,11 @@ finish replay and release the connection after that event has been received.
 
 ### ForgeUI layout and state
 
-- Keep Account at `/` and `/account`. Add Runs to the existing signed-in navigation.
+- Version the shared stylesheet with Razor's `asp-append-version` so every CSS change gets a new
+  URL. The detail page places the compact, timestamped timeline next to the selected event and
+  stacks them on small screens. Use the same Final answer label in both panes.
+- Sign-in from the homepage or without a requested route opens `/runs`. Valid, explicit deep links
+  still return to their requested route. The existing Account links and CLI sign-in stay available.
 - Use `/runs` for the picker, `/runs/{projectId}` for the project list, and
   `/runs/{projectId}/{conversationId}` for detail. The authenticated run snapshot must match the
   route's project before the page opens its event stream.
@@ -107,8 +111,9 @@ and the conversation ID otherwise. Display-name metadata requires its own produc
 | ForgeAPI and runner | [forge-infra#70](https://github.com/katasec/forge-infra/pull/70) [applied](https://github.com/katasec/forge-infra/actions/runs/46370621787). API `0.10.2` and runner `0.25.1` were ready. The default CLI launch with a named file input used Hands to write the expected receipt (conversation `16c1db4a-6f7a-5fa1-b219-f0044aae1927`). |
 | Protected Host | [forge-infra#71](https://github.com/katasec/forge-infra/pull/71) [applied](https://github.com/katasec/forge-infra/actions/runs/46371013175). Host `0.13.0` reached `--0000022`; a default CLI launch with Hands wrote the expected receipt (conversation `d883359e-35b7-51e6-bb36-5d4afbc94af2`). |
 | Live viewer | [forge-infra#72](https://github.com/katasec/forge-infra/pull/72) [applied](https://github.com/katasec/forge-infra/actions/runs/46371356424). ForgeUI `0.9.0` reached `--0000029`. In Safari at the normal [Runs URL](https://forge.katasec.com/runs), ordinary sign-in showed the acceptance project, a completed run with its final answer, and a failed run with its error. The delayed run `1bb92519-d2bc-5745-bd10-0c9af4a04a27` streamed to completion without a reload. A valid run under a mismatched project showed Not found. |
-| ForgeUI publication | [Image CI failed](https://github.com/katasec/forge-rooms/actions/runs/46369653070) on `403` restoring private Conversations.Contracts. For version `0.9.0` only, built the merged SHA `97237d6` using the release Dockerfile, the operator's read-only package credential as a BuildKit secret, and published through the documented ACR operator path. ACR digest `sha256:e229b14926854b02ed6c12e8a5a5e03c39a2798e25e01d1d71b7837bd8eec853`. Restore image CI once GitHub Packages grants the private `forge-rooms` repository Actions read access to Conversations.Contracts. GitOps remains the rollout path. |
-| Open acceptance | A second normal External ID test sign-in is needed for hosted cross-account denial. Verify reconnect/retry on the live site. During the delayed run the heading showed Queued while the participant had started. The durable status has no live writer for Running, so the label needs a decision on how to represent the observed active work. |
+| Projects-first sign-in and run layout | [forge-rooms#7](https://github.com/katasec/forge-rooms/pull/7) passed four local tests. [forge-infra#73](https://github.com/katasec/forge-infra/pull/73) [applied](https://github.com/katasec/forge-infra/actions/runs/46378392971), and ForgeUI `0.9.1` reached `--0000030`. Ordinary Safari sign-in opened the project picker. The hosted project showed two `ViewerAcceptance` runs with distinct IDs and update times (`d883359e` 07:06 and `16c1db4a` 07:04 UTC). The completed run rendered the final answer alongside the timeline with the versioned CSS. |
+| ForgeUI publication | The [0.9.0](https://github.com/katasec/forge-rooms/actions/runs/46369653070) and [0.9.1](https://github.com/katasec/forge-rooms/actions/runs/46377792300) image workflows got `403` restoring private Conversations.Contracts. Both releases used the merged source and release Dockerfile, a read-only package credential as a BuildKit secret, and the ACR operator path. The `0.9.1` image from `a130ff8` has digest `sha256:b2fe3ae0fac487f2c25425ee398d242bd507cdbccba22d76de1f66f444c4fe02`. Restore image CI once GitHub Packages grants `forge-rooms` Actions read access. GitOps rolls out the images. |
+| Open acceptance | Verify hosted cross-account denial with a second normal External ID sign-in, reconnect/retry, and the 0.9.1 failure and small-screen layouts. During the delayed run the heading showed Queued while the participant had started. The durable status has no live writer for Running, so decide how to label observed active work. |
 
 ## Earlier concept mockups
 
