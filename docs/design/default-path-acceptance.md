@@ -22,7 +22,7 @@ complete. Do not replace it with a custom configuration and describe that result
 |---|---|---|
 | Unit / contract | Proves deterministic rules and public message shapes. | No, unless the task itself has no runtime or user path. |
 | Controlled component | Isolates one client/service boundary with a fake or test double. | No. State the replacement explicitly. |
-| Browser / visual | Compares the running surface with its binding reference. | No by itself; it must use the default route for full acceptance. |
+| Browser / visual | The supervisor personally exercises the changed UI at the normal live URL after deployment and checks it against the agreed design. | Required for web UI changes, alongside the other applicable checks. |
 | Default path | Runs the published artifact with normal configuration and normal dependencies through the task's real action. | Yes, together with the task's other required checks. |
 
 This is additive to—not a replacement for—automated, contract, security, visual, or deployment
@@ -91,4 +91,5 @@ Use this compact record in the task completion evidence:
 | Starting state | Dedicated safe Project/account/data state. |
 | Action | The actual user action exercised end to end. |
 | Outcome | Named durable, process, or user-visible result; PASS or FAIL. |
+| Live browser confirmation | For a web UI change, record the live URL, the path taken including normal sign-in when required, and what the supervisor saw. Keep the task open until this passes. |
 | Controlled tests | Any stub/override used elsewhere, labelled non-acceptance. |
