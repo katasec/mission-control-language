@@ -202,11 +202,12 @@ design question that should have been closed out beforehand.
 For every user-visible ForgeUI change, read the [UI Design System](docs/design/ui-design-system.md)
 before design or implementation; it owns themes and tokens, and the task assignment must name it.
 
-**Browser verification is the supervisor's responsibility.** For a user-visible web-rendered
-surface, the supervisor personally inspects the running HTTP surface with browser tooling and
-compares it with the agreed mockup before recording visual acceptance. An implementer's
-screenshot, code review, or automated test is supporting evidence only; none can substitute for
-that live inspection.
+**Live visual confirmation is required to call a web UI change done.** After deployment, the
+supervisor personally opens the normal live URL in a browser, follows the user's actual path
+(including ordinary sign-in when required), and checks the changed screen and behavior against
+the agreed design. Record the live URL, the action taken, and what appeared in the completion
+evidence. Keep the work open until that check passes. Mockups, local previews, code review,
+automated checks, and screenshots from an implementer are supporting evidence only.
 
 For every task that changes user-visible, runtime, integration, or deployment behaviour, the
 already-required [Default-Path Acceptance](docs/design/default-path-acceptance.md) gate applies.
