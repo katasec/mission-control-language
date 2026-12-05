@@ -7,13 +7,13 @@
 
 | | |
 |---|---|
-| **NEXT STEP** | Finish hosted acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The CLI update is waiting on GitHub Packages. The Stage 1 supervisor mission follows. |
+| **NEXT STEP** | Finish signed-in acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The CLI update is waiting on GitHub Packages. The Stage 1 supervisor mission follows. |
 
 ## Active phases
 
 | Phase | Status |
 |---|---|
-| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Viewer live and checked in a signed-in browser. Acceptance remains open. |
+| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Updated viewer deployed. Signed-in acceptance remains open. |
 | [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
 
 ## Design docs
