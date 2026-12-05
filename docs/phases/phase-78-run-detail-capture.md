@@ -1,6 +1,6 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** ForgeUI 0.11.0 is live. The captured-data Run View passed signed-in acceptance on
+> **Status:** ForgeUI 0.12.0 is live. The single run inspector passed signed-in acceptance on
 > 2026-12-05. See Open acceptance for the remaining Phase 78 checks.
 
 [Project names](phase-78.1-project-names.md) covers naming, rename, and rollout.
@@ -72,6 +72,36 @@ Use the approved captured-run mock and [UI design system](../design/ui-design-sy
 | Local gate (2026-12-05) | PASS at `http://localhost:5286/runs` with real captured histories behind a loopback replacement for the Host and identity endpoint. The browser verified all 19 facts, both WriteRunNote starts, the empty response and its raw payload, the linked Write facts and result, source and declared metadata. RawRogue showed eight facts and structured output at 390 px. The failed run opened on its recorded error. Warning-as-error build passed and all 22 tests passed. Focused review passed after contradictory Hands lifecycle facts were kept separate. [ForgeUI PR](https://github.com/katasec/forge-rooms/pull/9) |
 | Publication and rollout | [ForgeUI #9](https://github.com/katasec/forge-rooms/pull/9) merged as `a6571c6`. [Image CI](https://github.com/katasec/forge-rooms/actions/runs/47500154689) received HTTP 403 from the private Conversations.Contracts feed. The release Dockerfile built exact merged source for `linux/amd64` and the documented ACR operator path published `0.11.0`, digest `sha256:9d31b30bebf422d0f60a1ce0b5f8bde57c506107bd90c5cd1475f364f7433b64`. [GitOps #76](https://github.com/katasec/forge-infra/pull/76) [applied](https://github.com/katasec/forge-infra/actions/runs/47500390125). Azure showed `ca-forge-ui-dev--0000032` healthy and serving 100% of traffic. |
 | Hosted browser gate (2026-12-05) | PASS on `forge-ui:0.11.0`, revision `ca-forge-ui-dev--0000032`, with ordinary External ID sign-in in Safari and the normal managed-identity Conversation Host read path. At [Forge Runs](https://forge.katasec.com/runs), the completed ReviewedRogue capture showed its prompt, answer and all 19 events. Later exposed both WriteRunNote start links, which opened events #11 and #16. Event #12 showed an empty response and raw JSON with empty text. Hands output showed Write, its arguments, Succeeded, lifecycle links #13–#15, and “Wrote reviewed-hands-proof.txt”. Final answer #18 and Completed #19 stayed in the log. RawRogue showed formatted JSON, eight events and an empty Hands panel. The failed run showed six events and opened on its recorded error with no final-answer card. |
+
+### Terminal-style Hands output
+
+| Item | Decision or evidence |
+|---|---|
+| Display | Use the approved terminal mock when either `stdout` or `stderr` is a string in the top-level result JSON. An empty string is a recorded stream. Display only the recorded streams, the command when available, and a recorded integer exit code beside the status. Keep raw result JSON inspectable and preserve tool event links. Use the [UI Design System](../design/ui-design-system.md). |
+| Ownership and failures | `RunHandsOutput` owns projection and rendering. Use the existing Hands result and request. Unrecognized payloads, legacy tool results and failed calls without process fields use the current result display. Blazor encodes command and stream text. Existing authenticated edge, Host reads, identity and store stay in place. |
+| Done when locally | ForgeUI builds cleanly and viewer tests pass. Replay the recorded Bash and Write runs through the local signed-in viewer and verify stdout-only and stderr-only results, with optional command and exit code absent or present independently. The narrow layout and dark appearance were checked with the two-stream capture. Hosted release and signed-in acceptance are a separate gate after local review. |
+| Local evidence (2026-12-05) | PASS on ForgeUI at `http://localhost:5306` with development sign-in and loopback replay of the real hosted Bash (11 events) and Write (19 events) captures. Bash showed the decoded command, both streams, exit code 7, and expandable raw JSON. The tool event link opened its recorded event. Write showed the original result and request arguments. A separate stdout-only local fixture showed one stream without command, stderr or exit code. At 390 px the console and page stayed within the viewport. The terminal kept its readable colors in light and dark appearance. Warning-as-error build and all 31 tests passed, including stderr-only and optional metadata cases. |
+
+### Hands output indicator
+
+| Item | Decision or evidence |
+|---|---|
+| Display | Put a subdued **Output** label in the Event log metadata for a Hands result with nonblank recorded text or reason. Request, in-progress, and empty result rows keep their current appearance. Reuse the existing row link and [UI Design System](../design/ui-design-system.md). |
+| Ownership | `RunTimeline` renders the label from its existing event data. No new route, action, identity, event field, or data read. |
+| Done when locally | In the signed-in local viewer, the recorded Bash and Write results each show one label. Their request and progress rows and a controlled empty result have no label. The existing row link still opens Event details. Build and tests pass. Hosted acceptance follows local review. |
+| Local evidence (2026-12-05) | PASS at `http://localhost:5308` with development sign-in and loopback replay. Bash result #7 and Write result #15 each had one Output label, and the empty-result fixture had none. The Bash row opened Event details and the label fit at 390 px without page overflow. Warning-as-error build and all 31 tests passed. |
+
+### Single run inspector
+
+| Item | Decision or evidence |
+|---|---|
+| Selection | One selected event drives the inspector and the highlighted log row. A Hands result uses the formatted Hands body inside the existing event header and Raw event JSON disclosure. Other events use the current event body. Remove the tab switch and tool picker. Each result is reachable from its existing log row. |
+| Defaults | Keep the opening behavior: completed runs with Hands open on the latest finished call for that run, with the existing pending-call fallback. Other runs use the existing default event. An explicit log or mission-flow selection stays selected. |
+| Ownership | RunDetail owns selection; RunEventDetail owns the header, rendering choice, and raw event; RunHandsOutput owns formatted result content. Reuse the selected event and its recorded request association for tool metadata and lifecycle links, with no guessed association for orphaned results. Follow the [UI Design System](../design/ui-design-system.md). No new endpoint, identity, data read, or wire field. |
+| Done when locally | In the signed-in local viewer, Bash and Write open on their formatted result, their result rows reopen it, and prompts and Hands request/progress events still show their own details. Verify the raw event disclosure and selected-row highlight. The user reviews the local preview before release. |
+| Local evidence (2026-12-05) | PASS at `http://localhost:5313` with development sign-in and loopback replay of the recorded Bash and Write runs. Verified default result selection, ordinary event selection, raw JSON, and the active log row. Operator approved the preview. |
+| Publication | [ForgeUI #10](https://github.com/katasec/forge-rooms/pull/10) merged as `19787c4` after a zero-warning build and 34 passing tests, including two malformed-output regressions. [Image CI](https://github.com/katasec/forge-rooms/actions/runs/47508742508) received HTTP 403 from the private Contracts feed. The release Dockerfile built exact merged amd64 source and the documented operator path pushed `forge-ui:0.12.0`, digest `sha256:627ff09a145e5f945212d3cec1d5a42e8284590c51dada4bf4e41cf72fd2f5c5`. [GitOps #77](https://github.com/katasec/forge-infra/pull/77) changed only the UI image and [Terraform apply](https://github.com/katasec/forge-infra/actions/runs/47509069643) passed. Azure reported revision `ca-forge-ui-dev--0000033` healthy, ready, and serving 100% of traffic. |
+| Hosted browser gate (2026-12-05) | PASS in Safari through ordinary Forge sign-in. The [Bash run](https://forge.katasec.com/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/bff85640-e4e5-5f47-b97f-f4be01944126) opened on result #7 with both streams and exit code 7 in one inspector. Selecting Prompt and then result #7 changed that same inspector. Its raw event disclosure showed the recorded result. The [Write run](https://forge.katasec.com/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/543283e3-a3b7-5f7c-969f-2803a1e66e64) showed the write receipt and request arguments on result #15 in the same layout. |
 
 ## Approved viewer
 
