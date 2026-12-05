@@ -11,17 +11,41 @@
 
 | Telemetry | Comes from (already on the event stream) |
 |---|---|
-| Turn start / end | `participantStarted` / `participantMessage` timestamps |
-| Expert and attempt | `participantStarted` text (`Mission:Expert`) and `attempt` |
+| Expert start / response | Individual `participantStarted` / `participantMessage` timestamps. See the correlation review below. |
+| Expert and loop attempt | `participantStarted` text (`Mission:Expert`) and `attempt`, the enclosing mission's loop number. |
 | Tool call start / end | `missionHandsInFlight` / `missionHandsResult` timestamps |
 | Tool call and result | `missionHandsRequested` (tool, arguments), `missionHandsResult` (text, outcome) |
 | Provider | The mission's `using` clause |
-| Final answer, run status | The last `participantMessage`, `runStatus` |
+| Final answer, run status | For a completed `runId`, the last `participantMessage` with `attempt: null` before its terminal `runStatus`, when present. |
 
 Tokens and cost are not needed for the current goal.
 
 Verified 2026-11-28: run `ebe1ec91-0f0e-53f9-8a7e-79ef629636a7` read through ForgeAPI
-(`GetConversation`, `StreamConversationEvents`) returned all 11 events with every field above.
+(`GetConversation`, `StreamConversationEvents`) returned all 11 recorded events for the initial viewer.
+
+### Steps view correlation review
+
+**Blocked on a shared step invocation ID.** Core puts `StepKey` on start and completion traces.
+The runner publishes the expert name only on the start and omits the key from both events. The
+durable `eventId` identifies one fact, `runId` identifies a turn attempt, and `attempt` is shared by
+steps in one mission loop. Concurrent branches can start in the same loop and finish in either
+order. Repeated experts, resumed steps, and failures can also leave multiple starts or a missing
+counterpart. Matching by sequence adjacency, timestamp, or loop number would guess the expert.
+[Core trace](https://github.com/katasec/forge-mcl/blob/67a39fbec90eb5de58a00de2e6af2056df3dd67f/src/ForgeMission.Core/Runtime/PipelineRunner.cs#L495-L532) ·
+[Runner mapping](https://github.com/katasec/forge-runner/blob/4a3cd5c87081d3ea75abf9525e90f979c52f3f97/src/ForgeMission.Runner/Conversations/MissionCommandProcessor.cs#L321-L335) ·
+[Event contract](https://github.com/katasec/forge-conversations/blob/00f62eb39d6e9eafcb994c90ab3db3e3902390ac/src/ForgeMission.Conversations.Contracts/ConversationContracts.cs#L156-L171)
+
+| Surface | What the current events support |
+|---|---|
+| Prompt and final answer | Read the prompt from `userMessage` and apply the terminal-answer rule above for the same `runId`. A completed run can omit the answer. Failed or incomplete runs can show their status and error facts without promoting a partial reply. [Runner terminal facts](https://github.com/katasec/forge-runner/blob/4a3cd5c87081d3ea75abf9525e90f979c52f3f97/src/ForgeMission.Runner/Conversations/MissionCommandProcessor.cs#L286-L317) |
+| Expert activity | Show named starts and individual responses or errors with their recorded loop numbers. A named row with its own output and tool activity requires a shared invocation ID across the corresponding facts. |
+| Hands activity | The request gives the mission, expert, arguments, and `toolRequestId`. The Host allows one outstanding request and validates that ID on result submission, but replayed lifecycle and result events omit the ID. A complete ordered prefix supports following the single outstanding request. The request's expert name alone cannot tie it to a repeated step invocation. [Host transitions](https://github.com/katasec/forge-conversations/blob/00f62eb39d6e9eafcb994c90ab3db3e3902390ac/src/ForgeMission.ConversationHost/Grains/ConversationGrain.cs#L376-L480) |
+| Event log | Render every durable fact in sequence order with its timestamp. Format valid JSON payloads as readable data, with encoded text for arbitrary output and exact raw payloads available for inspection. The current timeline folds Hands lifecycle facts into the request. |
+
+Baseline checked on 2026-12-05 in signed-in Safari at `forge.katasec.com`. Two completed demo runs
+showed 12 and eight timeline entries, a failed run opened on its error, and a plain-text run showed
+the same expert starting twice around a Hands Write. Default-path acceptance is N/A for this
+documentation-only review. The Steps view awaits a separate contract decision.
 
 ## Approved viewer
 
