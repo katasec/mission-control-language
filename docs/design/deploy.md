@@ -33,7 +33,7 @@ Container Apps environment (`cae-forge-dev`), one registry
 
 | Hosted app | Source repo | `images.tf` key | Terraform file | Replicas | Ingress |
 |---|---|---|---|---|---|
-| ForgeUI (`ca-forge-ui-dev`): account page, OIDC sign-in, Blazor Server | forge-rooms `src/ForgeUI` | `ui` | `apps.tf` | 0–3 | Public, `forge.katasec.com` |
+| ForgeUI (`ca-forge-ui-dev`): account page, OIDC sign-in, Blazor Server | forge-rooms `src/ForgeUI` | `ui` | `apps.tf` | 1 | Public, `forge.katasec.com` |
 | forge-runner (`ca-forge-runner-dev`): mission execution, provider keys | forge-runner | `runner` | `apps.tf` | 1–3 (always one, so the queue consumer runs) | Internal |
 | ForgeAPI: platform-key edge for the `forge` CLI | forge-platform `src/ForgeMission.Api` | `api` | `apps.tf` | 0–3 | Public, `api.forge.katasec.com` |
 | Billing service: keys, ledger, balances (`authbilling_db`) | forge-platform `src/ForgeMission.Billing.Service` | `billing` | `billing.tf` | 1–2 | Internal |
@@ -51,9 +51,9 @@ Container Apps environment (`cae-forge-dev`), one registry
 
 - **DB migrations are a separate deliberate step**, not coupled to an app deploy: the `migrate` job
   in `apps.tf` is manual-trigger only, and no app rollout runs it. See `forge-infra/README.md`.
-- **One live environment today (dev)**, used solely by Ameer. ForgeUI and ForgeAPI scale to zero
-  (dev-only; revisit before serving other users). The runner does not: one replica always runs,
-  because a replica scaled to zero has no queue consumer.
+- **One live environment today (dev)**, used solely by Ameer. ForgeAPI scales to zero. ForgeUI
+  keeps one replica for browser session continuity. The runner keeps at least one replica so
+  it can consume the queue.
 
 ## Which image for which change
 
@@ -148,8 +148,9 @@ HTTPS (`https://localhost:7177`) — only relevant for the PWA install/login tes
    this is exactly how `authbilling_db` sat empty in prod for a day after the code merged (2026-07-18/19).
 2. **amd64 only.** Container Apps rejects `linux/arm64`. CI runners are amd64 (fine by default); a
    **local** `docker buildx` on Apple Silicon must pass `--platform linux/amd64`.
-3. **ForgeUI replicas.** `RoomBroadcaster` SignalR is in-proc with no backplane, so concurrent
-   ForgeUI replicas can split connected clients. Scale-out needs Azure SignalR + a backplane.
+3. **ForgeUI replicas.** Blazor circuits and the OIDC Data Protection key ring are local to the
+   instance. Keep one ForgeUI replica. Before scaling out, verify session affinity and a shared
+   Data Protection key ring across instances.
 4. **Secrets only via Key Vault** (`kv-forgerooms-dev`). No secret value is committed; apps use KV
    references and Terraform never holds a secret value. Passwordless throughout (CI = OIDC federation, runtime = managed identity). The image
    itself carries no runtime secrets — they're injected at run time.
