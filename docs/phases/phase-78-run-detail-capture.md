@@ -47,6 +47,17 @@ showed 12 and eight timeline entries, a failed run opened on its error, and a pl
 the same expert starting twice around a Hands Write. Default-path acceptance is N/A for this
 documentation-only review. The Steps view awaits a separate contract decision.
 
+### Local review of the prompt, answer, and event log
+
+| Decision | Implementation and evidence |
+|---|---|
+| Layout | Place Prompt and Final answer above the Event log using the [UI design system](../design/ui-design-system.md) and the approved interactive mock. On wide screens give event labels enough room and keep the selected final event visible in the 12-event reference run. Stack the event log and inspector on narrow screens. Show the prompt when the active run ID or replayed terminal fact identifies its turn. On completed runs with no recorded answer, say so. Failed or incomplete runs keep their status and recorded errors visible. |
+| Event ownership | `RunDetail` owns route, selection, replay, and retry. `RunTimelineState` projects one row per durable fact in sequence order with its recorded timestamp. The completed status record supplies the `runId` for the answer lookup. Keep unnamed responses unnamed. Render plain text and formatted JSON as encoded Razor values and make each recorded event available as JSON in the inspector. |
+| Security and failure boundary | ForgeUI's authenticated run route and existing member-scoped Host client remain the only UI entry and read path. This rendering change has no new tier, store, identity, config, or contract. Interrupted reads retain applied facts, show the existing retry action, and do not promote a partial reply. |
+| Default-path acceptance | After release of the ForgeUI image through the normal Terraform rollout, sign in normally at `https://forge.katasec.com/runs` and open the two demo runs and an ordinary or failed run through their project. Use the deployed managed identity and internal Conversation Host without overrides. Confirm the prompt and answer, ordered events, failure behavior, and raw disclosure on the released artifact. |
+| Local review gate | Run the actual app with the documented local database and dev sign-in. A loopback replay may replace the Azure Host and token endpoint for this browser check only. Keep any captures outside the repo, bind to loopback, and stop the local processes after review. The review is ready when both demos and an ordinary or failed run are exercised in the local browser and the user has tried both demo routes. Release waits for the user's direction. |
+| Local evidence on 2026-12-05 | Preflight passed four tests. Final build had zero warnings and the filtered solution passed ten tests. Independent review passed after prompt matching gained an interrupted multi-turn regression. At `http://localhost:5286/runs`, dev sign-in and bounded replay of four hosted histories showed the expected prompt and response, 12 ReviewedRogue and eight RawRogue events, readable JSON and raw event disclosure, a failed run's selected error, and a plain-text run's 11 events after Retry. RawRogue stacked without horizontal overflow at 390 px. The app is available for the user's review. |
+
 ## Approved viewer
 
 Use ForgeUI's signed-in shell and the [UI design system](../design/ui-design-system.md). The viewer

@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| **NEXT STEP** | Finish hosted acceptance for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The CLI update is waiting on GitHub Packages. The Stage 1 supervisor mission follows. |
+| **NEXT STEP** | Review the [Phase 78 viewer](phases/phase-78-run-detail-capture.md) locally before release and hosted acceptance. The CLI update is waiting on GitHub Packages. The Stage 1 supervisor mission follows. |
 
 ## Active phases
 
