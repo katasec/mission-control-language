@@ -82,6 +82,15 @@ Use the approved captured-run mock and [UI design system](../design/ui-design-sy
 | Done when locally | ForgeUI builds cleanly and viewer tests pass. Replay the recorded Bash and Write runs through the local signed-in viewer and verify stdout-only and stderr-only results, with optional command and exit code absent or present independently. The narrow layout and dark appearance were checked with the two-stream capture. Hosted release and signed-in acceptance are a separate gate after local review. |
 | Local evidence (2026-12-05) | PASS on ForgeUI at `http://localhost:5306` with development sign-in and loopback replay of the real hosted Bash (11 events) and Write (19 events) captures. Bash showed the decoded command, both streams, exit code 7, and expandable raw JSON. The tool event link opened its recorded event. Write showed the original result and request arguments. A separate stdout-only local fixture showed one stream without command, stderr or exit code. At 390 px the console and page stayed within the viewport. The terminal kept its readable colors in light and dark appearance. Warning-as-error build and all 31 tests passed, including stderr-only and optional metadata cases. |
 
+### Hands output indicator
+
+| Item | Decision or evidence |
+|---|---|
+| Display | Put a subdued **Output** label in the Event log metadata for a Hands result with nonblank recorded text or reason. Request, in-progress, and empty result rows keep their current appearance. Reuse the existing row link and [UI Design System](../design/ui-design-system.md). |
+| Ownership | `RunTimeline` renders the label from its existing event data. No new route, action, identity, event field, or data read. |
+| Done when locally | In the signed-in local viewer, the recorded Bash and Write results each show one label. Their request and progress rows and a controlled empty result have no label. The existing row link still opens Event details. Build and tests pass. Hosted acceptance follows local review. |
+| Local evidence (2026-12-05) | PASS at `http://localhost:5308` with development sign-in and loopback replay. Bash result #7 and Write result #15 each had one Output label, and the empty-result fixture had none. The Bash row opened Event details and the label fit at 390 px without page overflow. Warning-as-error build and all 31 tests passed. |
+
 ## Approved viewer
 
 Use ForgeUI's signed-in shell and the [UI design system](../design/ui-design-system.md). The viewer
