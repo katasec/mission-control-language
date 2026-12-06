@@ -1,7 +1,8 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** ForgeUI 0.13.0 is live. Nested loop inspection passed signed-in acceptance on
-> 2026-12-06. See Open acceptance for the remaining Phase 78 checks.
+> **Status:** ForgeUI 0.14.0 is live. The unified inspector passed the signed-in ReviewedRogue
+> check on 2026-12-06. The hosted HandsDefaultCheck and ReviewReleaseNote rechecks are open.
+> See Open acceptance for the remaining Phase 78 checks.
 
 [Project names](phase-78.1-project-names.md) covers naming, rename, and rollout.
 
@@ -12,6 +13,29 @@
 | Local | The actual ForgeUI replayed the complete hosted ReviewReleaseNote trace using Alice dev sign-in. Both loops, named PolicyCheck start #13, raw feedback JSON, and the 20-event log were verified. The release candidate kept the header labels and both loops after the input-description guard. Warning-as-error build passed and 42 tests passed. |
 | Release | [ForgeUI #11](https://github.com/katasec/forge-rooms/pull/11) merged as `7510ab2`. [Image CI](https://github.com/katasec/forge-rooms/actions/runs/47610175263) received a private feed 403. The existing Dockerfile built exact merged amd64 source and the ACR operator path published `forge-ui:0.13.0` as digest `sha256:d416c36e6ea176d54c7f046c71238f9c565b7fecca0f829894fb998dfa79235c`. [GitOps #79](https://github.com/katasec/forge-infra/pull/79) changed only the ForgeUI image. |
 | Hosted | PASS on 2026-12-06. [Terraform applied](https://github.com/katasec/forge-infra/actions/runs/47610339960), and Azure reported `ca-forge-ui-dev--0000035` healthy with one replica and 100% of traffic. After ordinary Forge sign-in in Safari, [ReviewReleaseNote](https://forge.katasec.com/runs/4995eb22-2c11-4281-ac36-2caa2c4423c6/c91b3db8-8cda-50a3-abc1-005ec058bdca) showed the stacked header, prompt and email draft, Loop 1 feedback at #10, Loop 2 responses at #12/#14, PolicyCheck start #13, all 20 events, raw event JSON and pinned mission source. |
+
+## One Run View
+
+| Decision | Local acceptance |
+|---|---|
+| Layout | Every run uses one inspector and event-detail renderer. The [UI design system](../design/ui-design-system.md) applies to the stacked header and prompt/answer and to the shared two-pane inspector. Remove the former standalone mission-flow and timeline renderers. |
+| Navigation | Event log always offers the ordered replay. Populate the left navigation with supported authored experts, and add attempt groups for a verified loop. When structure or activity is unresolved, the same inspector keeps the ordered log and pinned source. |
+| Association | A named step exposes exact same-run starts and resolved Hands activity when the request names that unique mission and expert. Repeated starts remain individual events and responses stay independent. Loop facts retain the validated attempt windows. Hosted Hands requests omit the MCL attempt, so Hands activity for a repeated loop expert stays in the full event log. Only a verified loop supplies a loop label. |
+| Defaults | Preserve the completed Hands result and failed/running event defaults in the shared inspector. Start verified loop runs on the first loop when there is no higher-priority Hands result. Keep an explicit selection during replay. Raw JSON remains available. |
+| Boundaries | The page retains route, authentication, loading, failure, retry and replay. This is a read-only projection of the existing inputs, with no change to the datastore, identity, authorization, telemetry contract or execution. Capture and loopback replay stay outside the product diff. |
+| Local gate | Run actual ForgeUI with dev sign-in and the two recorded histories. HandsDefaultCheck must open the Bash result #7, expose both starts #3/#8 and linked tool facts #5–7, and list all 11 events. ReviewReleaseNote must still expose loops #7–10/#11–14 and all 20 events. Check raw and source disclosure, mobile layout and the repository build/tests before handing back the local links. |
+
+| Local browser evidence | Observation |
+|---|---|
+| [HandsDefaultCheck](http://localhost:5326/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/bff85640-e4e5-5f47-b97f-f4be01944126) | Signed in as Alice in local ForgeUI against the recorded hosted history. `CheckHandsCommand` showed starts #3/#8 and linked lifecycle #5–7. The default result #7 showed the Output badge, stdout `forge-stdout`, stderr `forge-stderr`, and exit code 7. The full log showed 11 events, including an empty response #4. |
+| [ReviewReleaseNote](http://localhost:5326/runs/4995eb22-2c11-4281-ac36-2caa2c4423c6/c91b3db8-8cda-50a3-abc1-005ec058bdca) | The same inspector showed Loop 1 events #7–10 with the unconfirmed-Friday revision request, Loop 2 events #11–14 with a pass, and all 20 ordered events. The header showed `changes` before “Release change summary” and the recorded email draft below the prompt. |
+| [Failed ReviewedRogue](http://localhost:5326/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/9afe616f-4c2b-5354-8fe5-66c992a7853d) | The shared inspector opened run error #5 in the six-event log. The run showed no final answer, and raw event JSON and pinned mission source both opened. |
+| Responsive | Both requested runs fit a 390 px browser frame without horizontal overflow. The inspector stacked beneath the navigation. |
+| Build and tests | `dotnet build src/ForgeUI.slnx --no-restore -warnaserror` passed with zero warnings. `dotnet test src/ForgeUI.slnx --no-build` passed all 45 tests with the local Docker socket. |
+| Publication | [ForgeUI #12](https://github.com/katasec/forge-rooms/pull/12) merged as `11ed23a`. [Image CI](https://github.com/katasec/forge-rooms/actions/runs/47613529620) received HTTP 403 from the private Conversations.Contracts feed. The release Dockerfile built the merged amd64 source and the documented ACR operator path published `forge-ui:0.14.0` as `sha256:d2f9d6aadf2b982baf6a07b7b7f75b887cf60be05a945edf2c8c42c6f8bf0e80`. [GitOps #80](https://github.com/katasec/forge-infra/pull/80) changed only the ForgeUI image tag. |
+| Deployed | [Terraform apply](https://github.com/katasec/forge-infra/actions/runs/47613692309) passed. Azure reported `ca-forge-ui-dev--0000036` healthy with one replica and 100% of traffic. |
+| Signed-in browser | [ReviewedRogue](https://forge.katasec.com/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/543283e3-a3b7-5f7c-969f-2803a1e66e64) opened in an ordinary signed-in Safari session through the deployed ForgeUI and its internal Conversation Host. The combined Run inspector showed 19 events and `WriteRunNote` with starts #11/#16, Output on succeeded result #15, and `Wrote reviewed-hands-proof.txt`. |
+| Remaining hosted rechecks | The [HandsDefaultCheck](https://forge.katasec.com/runs/a576aac4-cd17-4379-a3ec-3edd0f3f5b4d/bff85640-e4e5-5f47-b97f-f4be01944126) and [ReviewReleaseNote](https://forge.katasec.com/runs/4995eb22-2c11-4281-ac36-2caa2c4423c6/c91b3db8-8cda-50a3-abc1-005ec058bdca) local replay checks passed. Their signed-in checks on `0.14.0` remain open. |
 
 ## Decision: telemetry is the stream the client already receives
 
