@@ -121,8 +121,15 @@ Output on separate rows and places the input field name before its description. 
 expert's pinned input description only for a single root input that the expert's prompt
 references directly without step bindings. For supported linear roots, the last expert supplies
 the declared output. The recorded Prompt and Final answer each get their own full-width row.
-The inspector keeps authored steps and validated loop attempts on the left and recorded events
-on the right. The full event log and pinned mission source remain available.
+Every mission uses the same inspector. The left pane shows supported authored steps and verified
+loop attempts, and the right pane shows events for the selection. The full ordered log, raw event
+JSON, and pinned source remain available when the mission structure or event association is
+unresolved. A named step shows recorded starts and Hands activity with a verified association.
+Responses stay independent. Hands activity for a repeated loop expert stays in the full log when
+the recorded request lacks the loop attempt. A completed Hands run opens its latest result when
+available. A verified loop run opens its first pass when there is no Hands result to show.
+An explicit selection persists as events arrive. The route page owns authorization, loading,
+replay, and retry for every mission.
 
 ---
 
