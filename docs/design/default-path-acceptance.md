@@ -39,6 +39,11 @@ verification.
 | Endpoint | ForgeAPI `https://api.forge.katasec.com` (`api.endpoint` in `~/.forge/config.json`, written with defaults on first use), platform key from `forge login` as `Bearer`. | A changed `api.endpoint`. | [`forge run` decisions](how-conversations-work.md#forge-run-decisions) |
 | Project | Current-directory `forge.project.json` with a stable `projectId` and relative `folders` (a new project lists `"."`). No ancestor search. | `--project <file>` opens that exact file. | forge-client `ProjectService.cs` |
 
+Publication runs from a non-forced push to `main`. The release script checks the exact push SHA,
+checkout and main ancestry, and requires a matching merged PR into `main` before reserving a
+new tag. PR checks use read permissions. Tag reservation and publication use write permissions
+only on the trusted main run. See the [CLI release scripts](https://github.com/katasec/forge-mcl/tree/main/scripts).
+
 ### `forge run`
 
 | Part | Default fact |
