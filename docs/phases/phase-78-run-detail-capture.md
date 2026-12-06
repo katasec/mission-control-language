@@ -1,9 +1,17 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** ForgeUI 0.12.0 is live. The single run inspector passed signed-in acceptance on
-> 2026-12-05. See Open acceptance for the remaining Phase 78 checks.
+> **Status:** ForgeUI 0.13.0 is live. Nested loop inspection passed signed-in acceptance on
+> 2026-12-06. See Open acceptance for the remaining Phase 78 checks.
 
 [Project names](phase-78.1-project-names.md) covers naming, rename, and rollout.
+
+## Nested review loops
+
+| Gate | Evidence |
+|---|---|
+| Local | The actual ForgeUI replayed the complete hosted ReviewReleaseNote trace using Alice dev sign-in. Both loops, named PolicyCheck start #13, raw feedback JSON, and the 20-event log were verified. The release candidate kept the header labels and both loops after the input-description guard. Warning-as-error build passed and 42 tests passed. |
+| Release | [ForgeUI #11](https://github.com/katasec/forge-rooms/pull/11) merged as `7510ab2`. [Image CI](https://github.com/katasec/forge-rooms/actions/runs/47610175263) received a private feed 403. The existing Dockerfile built exact merged amd64 source and the ACR operator path published `forge-ui:0.13.0` as digest `sha256:d416c36e6ea176d54c7f046c71238f9c565b7fecca0f829894fb998dfa79235c`. [GitOps #79](https://github.com/katasec/forge-infra/pull/79) changed only the ForgeUI image. |
+| Hosted | PASS on 2026-12-06. [Terraform applied](https://github.com/katasec/forge-infra/actions/runs/47610339960), and Azure reported `ca-forge-ui-dev--0000035` healthy with one replica and 100% of traffic. After ordinary Forge sign-in in Safari, [ReviewReleaseNote](https://forge.katasec.com/runs/4995eb22-2c11-4281-ac36-2caa2c4423c6/c91b3db8-8cda-50a3-abc1-005ec058bdca) showed the stacked header, prompt and email draft, Loop 1 feedback at #10, Loop 2 responses at #12/#14, PolicyCheck start #13, all 20 events, raw event JSON and pinned mission source. |
 
 ## Decision: telemetry is the stream the client already receives
 
@@ -39,13 +47,15 @@ counterpart. Matching by sequence adjacency, timestamp, or loop number would gue
 |---|---|
 | Prompt and final answer | Read the prompt from `userMessage` and apply the terminal-answer rule above for the same `runId`. A completed run can omit the answer. Failed or incomplete runs can show their status and error facts without promoting a partial reply. [Runner terminal facts](https://github.com/katasec/forge-runner/blob/4a3cd5c87081d3ea75abf9525e90f979c52f3f97/src/ForgeMission.Runner/Conversations/MissionCommandProcessor.cs#L286-L317) |
 | Expert activity | Show named starts and individual responses or errors with their recorded loop numbers. A named row with its own output and tool activity requires a shared invocation ID across the corresponding facts. |
+| Nested loop activity | For a completed, validated linear root with one linear child loop between outer steps, verify the authored sequence of named starts against the same run and recorded attempts, then scope independent events to the resulting attempt windows. An incomplete, unsupported, or contradictory trace retains the full ordered log and readable source. |
 | Hands activity | The request gives the mission, expert, arguments, and `toolRequestId`. The Host allows one outstanding request and validates that ID on result submission, but replayed lifecycle and result events omit the ID. A complete ordered prefix supports following the single outstanding request. The request's expert name alone cannot tie it to a repeated step invocation. [Host transitions](https://github.com/katasec/forge-conversations/blob/00f62eb39d6e9eafcb994c90ab3db3e3902390ac/src/ForgeMission.ConversationHost/Grains/ConversationGrain.cs#L376-L480) |
 | Event log | Render every durable fact in sequence order with its timestamp. Format valid JSON payloads as readable data, with encoded text for arbitrary output and exact raw payloads available for inspection. The current timeline folds Hands lifecycle facts into the request. |
 
 Baseline checked on 2026-12-05 in signed-in Safari at `forge.katasec.com`. Two completed demo runs
 showed 12 and eight timeline entries, a failed run opened on its error, and a plain-text run showed
 the same expert starting twice around a Hands Write. Default-path acceptance is N/A for this
-documentation-only review. The Steps view awaits a separate contract decision.
+documentation-only review. Attaching a response to an individual expert awaits a separate
+contract decision.
 
 ### Local review of the prompt, answer, and event log
 

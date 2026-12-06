@@ -116,8 +116,13 @@ account control sits at the **rail foot** on wide screens; on a phone it is the 
 | Sign-in gate | `/login` | `BareLayout` (no nav) · `.auth-shell`, `.auth-card`, `.btn-primary` |
 | Account | `/`, `/account` | `.page-narrow`, `.account-card`, `.account-head`, `.account-balance`, `.btn` sign-out |
 
-The read-only run viewer ([Phase 78](../phases/phase-78-run-detail-capture.md)) will be the next
-surface.
+The read-only run viewer ([Phase 78](../phases/phase-78-run-detail-capture.md)) puts Input and
+Output on separate rows and places the input field name before its description. Show the first
+expert's pinned input description only for a single root input that the expert's prompt
+references directly without step bindings. For supported linear roots, the last expert supplies
+the declared output. The recorded Prompt and Final answer each get their own full-width row.
+The inspector keeps authored steps and validated loop attempts on the left and recorded events
+on the right. The full event log and pinned mission source remain available.
 
 ---
 
