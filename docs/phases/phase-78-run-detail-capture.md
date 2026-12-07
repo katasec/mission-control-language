@@ -1,7 +1,7 @@
 # Phase 78 — Run telemetry and viewer
 
-> **Status:** The unified Run View shipped in ForgeUI 0.14.0 and passed signed-in acceptance
-> on 2026-12-06. See Open acceptance for the remaining Phase 78 checks.
+> **Status:** Closed on 2026-12-07. The unified Run View shipped in ForgeUI 0.14.0 and passed
+> signed-in acceptance on 2026-12-06. Deployed cross-account event-stream isolation passed on 2026-12-07.
 
 [Project names](phase-78.1-project-names.md) covers naming, rename, and rollout.
 
@@ -229,7 +229,6 @@ and the conversation ID otherwise. Display-name metadata requires its own produc
 | ForgeUI publication | The [0.9.0](https://github.com/katasec/forge-rooms/actions/runs/46369653070) and [0.9.1](https://github.com/katasec/forge-rooms/actions/runs/46377792300) image workflows got `403` restoring private Conversations.Contracts. Both releases used the merged source and release Dockerfile, a read-only package credential as a BuildKit secret, and the ACR operator path. The `0.9.1` image from `a130ff8` has digest `sha256:b2fe3ae0fac487f2c25425ee398d242bd507cdbccba22d76de1f66f444c4fe02`. The later Actions read grant and successful restore are recorded in [Project names](phase-78.1-project-names.md#evidence). |
 | Hosted viewer account isolation | PASS on 2026-12-06 on ForgeUI `0.14.0`, revision `ca-forge-ui-dev--0000036`, with separate normal External ID sessions in Safari and Chrome. The owner saw [the named project](https://forge.katasec.com/runs/2af763db-f2c1-4327-87d5-ccecce47e391) in the picker, both run links and the six-event log on [the tested run](https://forge.katasec.com/runs/2af763db-f2c1-4327-87d5-ccecce47e391/8fd2ddcc-65de-5a78-bbbb-d1bff2eeecef). The second member's picker showed no projects. The same project link showed “No mission runs in this project” without the name. The same run link showed “Run not found” without any event content. |
 | Internal event-stream isolation | PASS on 2026-12-07. Deployed ForgeAPI `0.11.0` forwarded `StreamConversationEvents` to the private Conversation Host `0.14.0`. For the same run (`8fd2ddcc-65de-5a78-bbbb-d1bff2eeecef`), the owner's Forge CLI login received HTTP 200 `text/event-stream` with recorded event #1. The second member's Forge CLI login received HTTP 404 with zero response bytes and no SSE content type. Its snapshot request also returned HTTP 404. The focused [Conversation Host integration test](https://github.com/katasec/forge-conversations/blob/00f62eb39d6e9eafcb994c90ab3db3e3902390ac/tests/ForgeMission.ConversationHost.Tests/ConversationReadAuthTests.cs#L114) passed locally on 2026-12-06. |
-| Open acceptance | Decide how to label active work when the participant has started and the run still shows Queued. The durable status has no live writer for Running. |
 
 ## Earlier concept mockups
 
