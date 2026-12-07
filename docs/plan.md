@@ -3,18 +3,11 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-11-30)
+## Now (2026-12-07)
 
 | | |
 |---|---|
-| **NEXT STEP** | Finish the remaining acceptance work for the [Phase 78 viewer](phases/phase-78-run-detail-capture.md). The Stage 1 supervisor mission follows. |
-
-## Active phases
-
-| Phase | Status |
-|---|---|
-| [Phase 78 — Run telemetry and viewer](phases/phase-78-run-detail-capture.md) | Updated viewer confirmed in a signed-in browser. Final acceptance is open. |
-| [Phase 79 — Product focus](phases/phase-79-product-focus.md) | Done (2026-11-20). |
+| **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
 
 ## Design docs
 
