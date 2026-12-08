@@ -18,7 +18,7 @@ table disagree, ask the operator; do not infer from git history.
 | Decision | Rule |
 |---|---|
 | Project file | Every run needs `forge.project.json` (or `--project <file>`); without one, `forge run` stops with a clear message. `forge project create` writes it. There is no mission version pinning and no `<Mission>@1` declaration. |
-| Hands folders | Hands may touch only the folders listed in `folders`; a new project lists `"."`. An unlisted folder is unreachable; an empty list means no Hands access, with no fallback. A relative path resolves against the first listed folder; an absolute path may target any listed folder (forge-mcl `WorkspaceGuard.TryResolve`). Hands is always on; `folders` is its only permission, with no consent prompt or flag. |
+| Hands folders | Hands may touch only the folders listed in `folders`. A new project lists `"."`. An empty list gives the mission no Hands tools. A relative path resolves against the first listed folder, and an absolute path may target any listed folder (`WorkspaceGuard.TryResolve`). The CLI reviews each claimed request against the original user prompt before Bob applies the workspace boundary. |
 | One client path | `forge run` opens the project, creates a new conversation each launch, attaches Hands, submits one turn and follows it to the end through forge-client. No flag, mode or check lives only in the CLI. The local history copy under `~/.forge/sessions` is written by forge-client's open step. |
 | Complete turn | The client returns every expert step (attempt and output), Hands requests and results, errors and the final answer; the caller chooses what to show. `forge run` prints the final answer to stdout unchanged (plus a newline), diagnostics and the conversation ID to stderr, and one verbose flag renders the turn's detail to stderr. The full record stays in the Conversation Host. |
 | Code steps | A mission may mix `exec`, `onnx` and similar code steps with `llm` steps. Code runs in the cloud runner as part of the brain; Hands governs client tool calls only. There is no "contains code" marker. |
@@ -357,7 +357,14 @@ gives tools only to `role: agent` experts (`forge-mcl/src/ForgeMission.Core/Runt
 and so its profile, is pinned at creation; every hands attachment must match that immutable pin
 (`ConversationGrain.DecideMissionConversationCreate` and `DecideAttachMissionHands`).
 
-There is no consent prompt and no flag: the project's `folders` are the only permission.
+The CLI automatically runs its embedded, tool-free reviewer against the original user prompt and
+the exact claimed tool name and arguments. It binds the prompt to the admitted run and matches the
+observed request and runner command IDs before review. A `relevant` verdict proceeds to Bob's
+workspace checks. Other verdicts, missing context, and reviewer failures submit `DeniedByPolicy`.
+Each review uses a separate conversation on the configured ForgeAPI with the current sign-in and a
+temporary project that has zero workspace folders. Caller cancellation blocks dispatch during
+review. The reviewer requests cancellation after 30 seconds, and Host cancellation and detach can
+extend cleanup beyond that deadline.
 
 ### Attachment handoff
 
@@ -389,8 +396,13 @@ sequenceDiagram
   C->>H: ClaimMissionHandsWork, a command
   H-->>C: InFlight + ToolRequestId only, no body, B13
   C->>H: GetMissionHandsWork, a query, arguments hydrated
-  C->>C: WorkspaceGuard path check, read file
-  C->>H: SubmitMissionHandsResult, content as body
+  C->>C: Review the exact request against the original user prompt
+  alt Relevant
+    C->>C: WorkspaceGuard path check, read file
+    C->>H: SubmitMissionHandsResult, content as body
+  else Denied
+    C->>H: SubmitMissionHandsResult, DeniedByPolicy
+  end
   H->>R: ContinueAfterTool with continuation + result references
   R->>H: GET bodies, Core resumes, reply continues
 ```
@@ -407,8 +419,8 @@ sequenceDiagram
 | Fingerprint | Core hashes tool schemas in compact JSON at pause and at resume, so schema whitespace cannot break a continuation (fixed in Core 0.1.3) | `forge-mcl/src/ForgeMission.Core/Runtime/PipelineRunner.cs:741-749` |
 | Exit mid-tool | Ctrl-C cancels the local Hands operation, then the turn attempt on the Host | `forge-client/…/Missions/ProjectConversation.cs` (`RunAsync`) |
 
-Proven live on the default path with `forge run` (Phase 79, 2026-11-18): Hands wrote
-`phase79-proof.txt` in the project folder (conversation `ea6195a6-249e-5891-9ca0-269409315a49`).
+The [default-path acceptance record](default-path-acceptance.md#forge-run) covers the approved
+write and the policy denial on the released CLI.
 
 ---
 
