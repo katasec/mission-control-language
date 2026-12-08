@@ -51,7 +51,7 @@ only on the trusted main run. See the [CLI release scripts](https://github.com/k
 | Invocation | `forge run <mission.mcl\|oci-ref> <prompt>` in a folder with `forge.project.json`; no Hands flag and no consent prompt. |
 | No project | `forge run` exits 1 with `No forge.project.json found in the current directory. Run \`forge project create\` to create one.` |
 | Reasoning | The cloud: a new mission conversation in the Conversation Host for each launch, readable after the CLI exits. |
-| Authority | Hands may touch only the declared `folders` (`ProjectWorkspace`: Read/Write/Edit, no terminal tools); no folders means no Hands. |
+| Authority | The embedded CLI reviewer checks the original user prompt and exact claimed request before Hands acts. Bob enforces the declared `folders` (`ProjectWorkspace`: Read/Write/Edit). An empty folder list gives the mission no Hands tools. |
 | Cloud services | ForgeAPI, the Conversation Host, forge-runner and Billing in `cae-forge-dev`, deployed only by a merged forge-infra Terraform PR whose `terraform apply` passed; image tags are in forge-infra `dev/terraform/images.tf`. |
 | Action / result | A real mission writes a file whose bytes are checked independently; the conversation id is printed to stderr and the final answer to stdout. |
 
