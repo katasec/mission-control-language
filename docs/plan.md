@@ -9,12 +9,6 @@
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
 
-## Active phases
-
-| Phase | Status |
-|---|---|
-| [Hands request review prototype](phases/phase-80-hands-review-prototype.md) | Local CLI verified. Published integration is open. |
-
 ## Design docs
 
 | Doc | Description |

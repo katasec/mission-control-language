@@ -419,8 +419,8 @@ sequenceDiagram
 | Fingerprint | Core hashes tool schemas in compact JSON at pause and at resume, so schema whitespace cannot break a continuation (fixed in Core 0.1.3) | `forge-mcl/src/ForgeMission.Core/Runtime/PipelineRunner.cs:741-749` |
 | Exit mid-tool | Ctrl-C cancels the local Hands operation, then the turn attempt on the Host | `forge-client/…/Missions/ProjectConversation.cs` (`RunAsync`) |
 
-Proven live on the default path with `forge run` (Phase 79, 2026-11-18): Hands wrote
-`phase79-proof.txt` in the project folder (conversation `ea6195a6-249e-5891-9ca0-269409315a49`).
+The [default-path acceptance record](default-path-acceptance.md#forge-run) covers the approved
+write and the policy denial on the released CLI.
 
 ---
 
