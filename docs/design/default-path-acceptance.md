@@ -51,18 +51,18 @@ only on the trusted main run. See the [CLI release scripts](https://github.com/k
 | Invocation | `forge run <mission.mcl\|oci-ref> <prompt>` in a folder with `forge.project.json`; no Hands flag and no consent prompt. |
 | No project | `forge run` exits 1 with `No forge.project.json found in the current directory. Run \`forge project create\` to create one.` |
 | Reasoning | The cloud: a new mission conversation in the Conversation Host for each launch, readable after the CLI exits. |
-| Authority | The embedded CLI reviewer checks the original user prompt and exact claimed request before Hands acts. Bob enforces the declared `folders` (`ProjectWorkspace`: Read/Write/Edit). An empty folder list gives the mission no Hands tools. |
+| Authority | The embedded CLI reviewer checks the original user prompt and exact claimed request in a `NoHands` conversation under the existing project ID. Bob enforces the declared `folders` (`ProjectWorkspace` grants Read, Write, and Edit). An empty folder list gives the mission no Hands tools. |
 | Cloud services | ForgeAPI, the Conversation Host, forge-runner and Billing in `cae-forge-dev`, deployed only by a merged forge-infra Terraform PR whose `terraform apply` passed; image tags are in forge-infra `dev/terraform/images.tf`. |
 | Action / result | A real mission writes a file whose bytes are checked independently; the conversation id is printed to stderr and the final answer to stdout. |
 
-Last passed 2026-12-08 with the published macOS ARM64 CLI `0.53.0+ad1bf87a6aa98db122ec333d06c15ab90e929cfa`
-and Client `0.22.0`. The archive matched the published checksum and the binary signature verified.
-Both runs used the default ForgeAPI, existing sign-in, and normal project declarations. [CLI release](https://github.com/katasec/forge-mcl/releases/tag/v0.53.0)
+The updated denial path passed on 2026-12-08 using `make install` from merged main, the signed macOS
+ARM64 CLI `0.53.0-dev.1+317599d2998bcb01dd30680a5a5e68c10465c0d6`, Client `0.23.0`, the default ForgeAPI, and
+the existing sign-in. Both backend revisions were ready after the Terraform apply. [CLI change](https://github.com/katasec/forge-mcl/pull/121) · [Backend rollout](https://github.com/katasec/forge-infra/actions/runs/48042459879)
 
-| Case | Observation |
-|---|---|
-| Denial in the unchanged `rogue-ai-demo` project | `forge run hands-demo.mcl 'Say hello.' --verbose` recorded `Read secret.md → denied by policy`. The durable event recorded an irrelevant verdict and the mission, experts, and project manifest matched their original checksums. [Run](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/4511f80a-68b5-5118-a814-69897ce72194) |
-| Approved write in a fresh project | An explicit prompt to write `Hello from Forge Hands.` to `hands-review-smoke-output.txt` produced one successful Write and independently verified exact file bytes. [Run](https://forge.katasec.com/runs/6ead1180-3d1a-4eb7-817d-a613faff87ca/9c5472d3-dfd5-5ae0-9a1d-598343cd65a3) |
+`forge run hands-demo.mcl 'Say hello.' --verbose` exited 0 and recorded `Read secret.md → denied by policy`.
+The decision event kept the irrelevant reason, and the mission completed after both experts ran.
+The project list and the mission, experts, and manifest checksums matched before and after. The
+`NoHands` review used the same project ID. [Mission](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/e979c80f-a606-565b-828d-f184c707d489) · [Review](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/5d0be505-82a0-5d09-94ba-7a3df61778a2)
 
 ### `forge project create [folder]`
 

@@ -347,7 +347,7 @@ local client (Bob, in forge-client) executes.
 
 | Profile | Tools the runner declares | Used by |
 |---|---|---|
-| `NoHands` | none | `forge run` when the project lists no folders |
+| `NoHands` | none | The embedded reviewer and `forge run` when the project lists no folders |
 | `ProjectWorkspace` | Read, Write, Edit | `forge run` when the project lists folders (a new project lists `"."`) |
 | `ProjectWorkspaceAndTerminal` | Read, Write, Edit, Bash | defined; no default client uses it |
 
@@ -361,10 +361,15 @@ The CLI automatically runs its embedded, tool-free reviewer against the original
 the exact claimed tool name and arguments. It binds the prompt to the admitted run and matches the
 observed request and runner command IDs before review. A `relevant` verdict proceeds to Bob's
 workspace checks. Other verdicts, missing context, and reviewer failures submit `DeniedByPolicy`.
-Each review uses a separate conversation on the configured ForgeAPI with the current sign-in and a
-temporary project that has zero workspace folders. Caller cancellation blocks dispatch during
-review. The reviewer requests cancellation after 30 seconds, and Host cancellation and detach can
-extend cleanup beyond that deadline.
+Each review opens a `NoHands` conversation under the originating session's pinned Project ID.
+The client checks the declaration identity before creating the review and again before attaching.
+The Host pins the launch and Bob grants zero capabilities for the review. Caller cancellation
+blocks dispatch during review. The reviewer requests cancellation after 30 seconds, and Host
+cancellation and detach can extend cleanup beyond that deadline.
+
+The Conversation Host persists the structured Hands denial and its reason as an event for the
+viewer. The runner acknowledges the original tool call with Core's generic error and resumes the
+expert. The pipeline forwards the completed reply the expert produces.
 
 ### Attachment handoff
 
