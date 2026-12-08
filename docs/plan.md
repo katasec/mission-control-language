@@ -13,7 +13,7 @@
 
 | Phase | Status |
 |---|---|
-| [Hands request review prototype](phases/phase-80-hands-review-prototype.md) | Client prototype verified. Published integration is open. |
+| [Hands request review prototype](phases/phase-80-hands-review-prototype.md) | Local CLI verified. Published integration is open. |
 
 ## Design docs
 
