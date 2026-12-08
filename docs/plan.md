@@ -9,6 +9,10 @@
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
 
+| Active phase | Status |
+|---|---|
+| [Phase 80 — Hands request review](phases/phase-80-hands-review-prototype.md) | Keep Hands denial reasons in the event log while the expert continues. |
+
 ## Design docs
 
 | Doc | Description |
