@@ -3,7 +3,7 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-12-07)
+## Now (2026-12-18)
 
 | | |
 |---|---|
