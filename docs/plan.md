@@ -3,17 +3,11 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-12-07)
+## Now (2026-12-18)
 
 | | |
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
-
-## Active phases
-
-| Phase | Status |
-|---|---|
-| [Phase 81 — Structured expert handoffs](phases/phase-81-structured-expert-handoffs.md) | Core reviewed and verified locally. Consumer rollout follows CI. |
 
 ## Design docs
 
