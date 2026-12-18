@@ -191,6 +191,25 @@ never overwrite earlier history. Each backlog + run-log header records the run m
 run-id, repo, scope, branch, lenses. Code changes stay as commits in the target repo,
 cited here by sha.
 
+## Forge discovery mission
+
+The [Forge mission](https://github.com/katasec/forge-mcl/tree/main/missions/dotnet-deslop)
+runs Stage 1 discovery one phase at a time and drafts the first carve's handoff.
+The [OCI package](https://github.com/orgs/katasec/packages/container/package/forge-mission-dotnet-deslop)
+is private. Run it inside an existing Forge project with the registry credential
+and a file containing the scoped source, paths, and supporting evidence.
+
+```powershell
+forge run ghcr.io/katasec/forge-mission-dotnet-deslop:0.1.0 "Repo: forge-mcl. Scope: src/ForgeMission.Cli/Commands/RunInputs.cs. Branch: main." --input phase=1 --input "evidence=@./forge-mcl-review.md" --verbose
+```
+
+The local supervisor owns skills, builds, tests, and commits. The 2026-12-18
+[RunInputs review](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/19d4580b-7760-535e-ac4f-f23d010768a9)
+completed against forge-mcl `393f7e0`. The expected backlog for that file was empty.
+The reviewer misread a ternary as two allocations, proposed extracting existing
+`FilePath` validation, and flagged checks that intentionally report different errors.
+Use that run to check whether the next prompt revision filters out those suggestions.
+
 ## Run record
 
 Append to `run-log.md` per carve; keep it short.
