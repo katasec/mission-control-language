@@ -319,16 +319,15 @@ Both identifier conventions are enforced by the grammar. Wrong case is a parse e
 
 **Runtime and data keys are `snake_case`**, not covered by the grammar-enforced table above because
 they're not language identifiers — they're map keys. Reserved runtime keys (`output`, `feedback`,
-`max_loops`, `attempt`) and any user-domain key produced by an `exec`/`onnx`/`json_extract` step's
-output are all `snake_case` by convention. This has always been true in practice; stating it here
-makes it an explicit contract rather than something inferred from example missions.
+`max_loops`, `attempt`) and user-domain keys declared by an expert are all `snake_case` by
+convention.
 
 ### Runtime decisions
 
 - **Parallel steps** run with `Task.WhenAll` and a linked `CancellationTokenSource`, so the first
   failure cancels the rest (fail-fast). Channel-based streaming is not built.
-- **The context bag** is `Dictionary<string, object>`: strings plus `double` for non-LLM steps; LLM
-  interpolation calls `.ToString()`. A strongly typed envelope is not built.
+- **Structured expert data** follows the declared `inputKeys` and `outputKeys` contracts. Plain
+  text flows through `->` using the same mission syntax.
 - **Mission composition** dispatches recursively when a step name matches a `MissionDeclaration`:
   explicit parameter binding, an isolated child context, failure propagation, any depth.
 
@@ -391,34 +390,32 @@ role: judge          # optional — omit for critics, reviewers, drafters
 You are a senior Kubernetes architect. ...
 ```
 
-### Typed context key annotations — `outputKeys` / `inputKeys`
+### Structured expert inputs and outputs
 
-Optional annotations that declare what an expert reads from and writes to the context bag.
-`forge validate` cross-checks these across the pipeline and emits warnings (MCL011/MCL012)
-when a declared input key has no upstream source or when types conflict.
+Declare the fields a structured expert consumes with `inputKeys` and the fields it produces
+with `outputKeys`. Write each field as a separate list item. `forge validate` rejects a declared
+input with a missing source (`MCL011`) or an incompatible type (`MCL012`). At execution Forge
+validates the actual values before passing them downstream.
 
 ```markdown
 ---
 name: RiskScorer
+input: Measured control scores
+output: Classifier score
 kind: onnx
 model: ./models/risk.onnx
-inputs: [encryption_score, access_score]
-outputKey: risk_score
 threshold: 0.75
 inputKeys:
-  encryption_score: float
-  access_score: float
+  - encryption_score: float
+  - access_score: float
 outputKeys:
-  risk_score: float
+  - risk_score: float
 ---
 ```
 
-Supported types: `string`, `float`, `int`, `bool`. Annotations are optional — unannotated
-experts are ignored by the type checker. The context bag remains untyped at runtime;
-these are static analysis hints only.
-
-The standard runtime keys (`output`, `feedback`, `max_loops`) are always available
-upstream and do not need to be declared.
+Use `string`, `int`, `float`, `bool`, `object`, or `array` for structured fields. A producer emits
+one JSON object. A consumer can use its declared fields in prompts with `{{field}}`. A step that
+consumes or emits plain text can omit the corresponding declaration.
 
 ### `role` field
 
@@ -446,11 +443,11 @@ Only one judge per pipeline is typical. Multiple judges are valid — any failin
 | Value | Behaviour |
 |-------|-----------|
 | `llm` *(default)* | Expert is an LLM call. System prompt is sent to the configured provider. |
-| `http` | Expert POSTs the context bag as JSON to `endpoint` and expects a `StepEnvelope` response. No system prompt sent. Requires `endpoint`. |
+| `http` | POSTs the declared input fields as JSON to `endpoint` and passes the successful response body to the next step. An expert declared with `role: judge` reads the shared verdict envelope. |
 | `rule` | Expert evaluates a deterministic `check` expression against the prior step's output. No LLM call. Requires `check`. |
-| `onnx` | Expert loads an ONNX model, reads named float features from the context bag, runs inference in-process, writes the score back to the bag. Requires `model`, `inputs`, `outputKey`, `threshold`. |
-| `json_extract` | Bridges an LLM step's JSON or mixed prose+JSON output into typed context bag entries. No LLM call, no system prompt. |
-| `exec` | Runs an external process, passes declared context keys as JSON on stdin, reads JSON from stdout, writes the result to the context bag. Requires `command`, `inputs`, `outputKey`. |
+| `onnx` | Runs inference in-process using the order of `inputKeys` and emits the fields declared in `outputKeys`. Requires `model` and `threshold`. |
+| `exec` | Runs an external process, writes declared inputs to stdin as JSON, and reads declared output fields from stdout. Requires `command`, `inputKeys`, and `outputKeys`. |
+| `search` | Uses the configured search provider and exposes results and source URLs through `outputKeys`. |
 
 `kind: rule` pushes determinism left. Structural checks that do not need AI judgment — word count, JSON validity, heading presence — should not consume LLM tokens. The rule either passes or fails instantly.
 
@@ -527,109 +524,54 @@ On the first attempt `{{feedback}}` is empty. On retry it contains the `onFail` 
 
 ### `kind: onnx`
 
-`kind: onnx` embeds ML model inference directly in the pipeline. The model runs in-process — no HTTP roundtrip, no separate service to operate.
+`kind: onnx` runs an ML model in-process. The order of `inputKeys` determines the order
+of the model's float32 features.
 
 ```markdown
 ---
 name: AnomalyDetector
 input: Normalised metric features
-output: Anomaly score and pass/fail decision
+output: Anomaly score and original CPU usage
 kind: onnx
 model: ./models/isolation-forest.onnx
-inputs: [cpu_usage, memory_usage, request_latency]
-outputKey: anomaly_score
 threshold: 0.85
+inputKeys:
+  - cpu_usage: float
+  - memory_usage: float
+  - request_latency: float
+outputKeys:
+  - anomaly_score: float
+  - cpu_usage: float
 ---
 ```
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `model` | Yes | Path to the `.onnx` file, relative to the expert's directory |
-| `inputs` | Yes | YAML list of context bag keys to read as float features. Prior steps must write these values. |
-| `outputKey` | Yes | Key written into the context bag with the inference score (`double`). Subsequent LLM steps can reference it via `{{outputKey}}`. |
-| `threshold` | Yes | Score above this value → `status: fail`. At or below → `status: pass`. |
+The one new `float` field in `outputKeys` holds the score. Shared input and output fields
+carry their values forward. A step with `role: judge` fails when its score exceeds the
+threshold. Declare the ONNX model under `[package].assets` for hosted missions.
 
-The score is stored as a `double` in the context bag. `ContextInterpolator` calls `.ToString()` automatically, so any downstream LLM step can reference `{{anomaly_score}}` in its prompt without special handling.
+### `kind: http`
 
-**Deployment:** ONNX models require `libonnxruntime` alongside the `forge` binary. The release archive for ONNX-enabled deployments ships as a zip containing `forge` + `libonnxruntime.{dylib,so,dll}`. Users who only use `llm`, `http`, and `rule` experts are unaffected — the native library is inert unless an `OnnxExpertRunner` is invoked.
-
-**Integration with `loop(N)` and `kind: rule`:**
-
-Typical log-analysis pattern — a prior normalisation step writes float context values, the ONNX expert scores them, a downstream LLM expert explains what it found:
-
-```fsharp
-mission LogAnomalyDetection(log_line) = {
-    LogParser        // kind:llm — extracts cpu_usage, memory_usage, request_latency from the log line
-    -> AnomalyDetector  // kind:onnx — reads the three floats, writes anomaly_score
-    -> RootCauseAnalyst // kind:llm — reads {{anomaly_score}}, explains the anomaly
-    -> IncidentReporter // kind:llm — formats the incident report
-}
-```
-
-### `kind: json_extract`
-
-`kind: json_extract` bridges the gap between an LLM step's output and downstream steps that read named typed values from the context bag. It parses `context["output"]` as JSON and injects each top-level key directly into the context bag — no model, no HTTP call, no system prompt.
+An HTTP expert sends a JSON object containing its declared `inputKeys` to `endpoint` as a
+POST. An ordinary endpoint can return text or a direct JSON object matching its declared
+`outputKeys`. A failed HTTP request fails the step. For `role: judge`, the endpoint returns
+the shared verdict envelope with `status` (`pass` or `fail`), `text`, and an optional `reason`.
 
 ```markdown
 ---
-name: ExtractFeatures
-input: JSON object with numeric and string fields
-output: Individual context bag entries
-kind: json_extract
+name: RiskLookup
+input: Proposal to score
+output: Numeric risk score
+kind: http
+endpoint: https://example.com/score
+inputKeys:
+  - proposal: string
+outputKeys:
+  - risk_score: float
 ---
 ```
 
-The expert frontmatter body (system prompt) is unused. The runner reads `context["output"]` and handles two output formats automatically:
-
-**Pure JSON** — `context["output"]` is a bare JSON object:
-
-```json
-{"word_count": 245, "avg_sentence_length": 18.3}
-```
-
-**Mixed prose + JSON** — `context["output"]` contains reasoning narrative followed by a fenced JSON block:
-
-```
-The text shows strong vocabulary diversity and well-formed sentences.
-Average length suggests a technical audience.
-
-```json
-{"word_count": 245, "avg_sentence_length": 18.3}
-```
-```
-
-In the mixed case, `json_extract` strips the ` ```json ` fence and extracts the JSON. The prose outside the fence is preserved in `context["output"]`, making it available to downstream LLM steps via `{{output}}`. The JSON keys flow into the context bag as typed values.
-
-**Type mapping:**
-
-- `JsonValueKind.Number` → stored as `double`
-- `JsonValueKind.Array` or `JsonValueKind.Object` → stored as raw JSON string (via `GetRawText()`)
-- Any other kind → stored as `string`
-
-If `context["output"]` contains neither valid JSON nor a ` ```json ` fence, the step fails with a clean error: `json_extract (Name): output contains neither valid JSON nor a ```json fence`.
-
-**Full LLM → json_extract → onnx → LLM pipeline:**
-
-```fsharp
-mission ContentQuality(text) = {
-    FeatureExtractor      // kind:llm — outputs {"word_count": 245, "avg_sentence_length": 18.3}
-    -> ExtractFeatures    // kind:json_extract — injects word_count, avg_sentence_length into context
-    -> QualityScorer      // kind:onnx — reads word_count + avg_sentence_length as floats, writes quality_score
-    -> Explainer          // kind:llm — reads {{quality_score}}, explains the result
-}
-```
-
-**Mixed prose+JSON pipeline** — when an LLM produces both reasoning and structured output:
-
-```fsharp
-mission AnalyseSentiment(text) = {
-    SentimentAnalyser   // kind:llm — writes prose reasoning + ```json {"sentiment": "positive", "score": 0.85}
-    -> VerdictExtractor // kind:json_extract — prose → {{output}}, JSON keys → context bag
-    -> SummaryWriter    // kind:llm — uses {{output}} (reasoning) and {{sentiment}}, {{score}}
-}
-```
-
-The injected keys are immediately available to all subsequent steps via `{{key}}` interpolation. Because numbers are stored as `double`, the `OnnxExpertRunner` can read them without conversion friction, and LLM steps get a human-readable decimal string automatically via `.ToString()`.
+For that expert, the endpoint receives `{"proposal":"Use an existing service"}` and can
+return `{"risk_score":0.25}`. The next expert declares `risk_score: float` as an input.
 
 ### `kind: exec`
 
@@ -643,8 +585,12 @@ output: Structured code metrics
 kind: exec
 command: python3
 args: [./analyse.py]
-inputs: [repo_path]
-outputKey: metrics
+inputKeys:
+  - repo_path: string
+outputKeys:
+  - total_lines: int
+  - function_count: int
+  - complexity: string
 timeout: 30s
 ---
 
@@ -655,13 +601,15 @@ Runs static analysis against the target repository and returns structured findin
 |-------|----------|-------------|
 | `command` | Yes | Executable to run. Use a system tool name (`python3`, `semgrep`) or a relative path (`./bin/analyse`). |
 | `args` | No | YAML list of arguments passed to the command. Each element is a discrete argument — no shell parsing, no space-splitting. |
-| `inputs` | Yes | YAML list of context bag keys. The runtime serialises these as a JSON object and writes it to the process's stdin. |
-| `outputKey` | Yes | Context bag key to write the result into. The process must write a JSON object to stdout; the runtime extracts all top-level keys into the context bag and also stores the full object under `outputKey`. |
+| `inputKeys` | Yes | Named fields sent to the process as one JSON object on stdin. |
+| `outputKeys` | Yes | Named fields the process supplies as one JSON object on stdout. |
 | `timeout` | No | Execution timeout, e.g. `30s`, `2m`. Default: `30s` or the `[execution] defaultTimeout` from `forge.toml`. |
 
 **JSON stdin/stdout contract:**
 
-The runtime writes the declared `inputs` as a JSON object to stdin. The process writes a JSON object to stdout. The runtime reads it, extracts all keys into the context bag, and stores the full object under `outputKey`. Stderr is captured for debugging and does not affect the pipeline result.
+Forge writes the `inputKeys` fields as JSON on stdin and validates the declared output fields
+from stdout. A process can also supply the existing top-level `status` and `reason` controls.
+Stderr is captured for diagnostics.
 
 ```
 forge runtime
@@ -673,7 +621,7 @@ analyse.py
     |
     |  {"total_lines": 120, "function_count": 8, "complexity": "medium"}  →  stdout
     |
-forge: injects total_lines, function_count, complexity into context bag
+Forge passes the declared metrics to the next expert
 ```
 
 **Multi-artifact experts** — `kind: exec` enables experts that package their own tooling:
@@ -698,11 +646,9 @@ defaultTimeout = "30s"        # overridden per-expert via timeout: field
 
 ```fsharp
 mission ReviewCode(repo_path) = {
-    CodeAnalyser        // kind:exec — measures: lines, functions, branches
-    -> MetricsExtractor // kind:json_extract — unpacks metrics into context bag
-    -> CodeReviewer     // kind:llm — reasons over {{total_lines}}, {{branch_count}}, etc.
-    -> FindingsExtractor// kind:json_extract — strips fence, separates prose from structured verdict
-    -> ReportWriter     // kind:llm — combines prose reasoning and structured verdict
+    CodeAnalyser    // kind:exec — emits measured metrics
+    -> CodeReviewer // kind:llm — emits findings and prose as named fields
+    -> ReportWriter // kind:llm — uses the declared review fields
 }
 ```
 
@@ -771,14 +717,10 @@ mission has its own isolated context.
 The following are explicitly excluded:
 
 - Shell execution (`sh -c "..."`) — `kind: exec` uses explicit argv, never a shell string
-- Type annotations (typed context bag is planned — Phase 22)
 - Match expressions, general branching, DAG execution
 - Unbounded loops
 - Whitespace sensitivity
 - Lambdas or closures
 - Mutable state
-
-Richer `when()` expressions (`>`, `or`, `contains`) are deferred until the typed context
-bag arrives. The grammar is designed to accommodate them as additive extensions.
 
 Nothing is added to the language unless it clearly improves reasoning composition.

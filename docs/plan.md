@@ -9,6 +9,12 @@
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
 
+## Active phases
+
+| Phase | Status |
+|---|---|
+| [Phase 81 — Structured expert handoffs](phases/phase-81-structured-expert-handoffs.md) | Core reviewed and verified locally. Consumer rollout follows CI. |
+
 ## Design docs
 
 | Doc | Description |
