@@ -1,6 +1,6 @@
 # Phase 81 — Structured expert handoffs
 
-**Status:** [Core PR](https://github.com/katasec/forge-mcl/pull/122) reviewed and verified locally. Hosted cutover remains open.
+**Status:** [Hosted rollout](https://github.com/katasec/forge-infra/actions/runs/50233891244) applied. Text Quality acceptance is open pending a demo prompt correction.
 
 ## Goal
 
@@ -171,6 +171,14 @@ the existing endpoint boundary. It adds no new endpoint or credentials. See
 [Engineering Philosophy](../design/engineering-philosophy.md).
 
 ## Done when
+
+The first hosted run (`788060d9-217e-598b-abf7-921873498a07`) stopped at `FeatureExtractor` because
+the model wrapped its output in a Markdown code block. Have the producer request raw JSON explicitly,
+refresh the demo lock with `forge init`, and rerun the same prompt. The shared validator continues
+to require a JSON object. This is a mission prompt change with no tier, data ownership, or identity change.
+
+The retry passed the handoff. Restore the original Explainer prompt's definition of vocabulary
+richness and the score threshold so its report can interpret the transferred values correctly.
 
 For implementation acceptance, run the migrated Text Quality mission from an existing named Forge
 project with the released `forge` CLI, normal sign-in, and default ForgeAPI and hosted runner. Use a

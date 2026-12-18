@@ -64,6 +64,18 @@ The decision event kept the irrelevant reason, and the mission completed after b
 The project list and the mission, experts, and manifest checksums matched before and after. The
 `NoHands` review used the same project ID. [Mission](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/e979c80f-a606-565b-828d-f184c707d489) · [Review](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/5d0be505-82a0-5d09-94ba-7a3df61778a2)
 
+#### Phase 81 structured handoff
+
+| Fact | Observation |
+|---|---|
+| Artifact | Published macOS ARM64 CLI `0.55.0+6ae114a969db116211e8611ece7fb852d6de8ebc`, Client `0.24.0`, Core `0.3.0`. The release archive passed its SHA-256 check. [Release](https://github.com/katasec/forge-mcl/releases/tag/v0.55.0) |
+| Defaults | Existing sign-in and default ForgeAPI `https://api.forge.katasec.com` with provider overrides absent. The working directory selected the project. |
+| Dependency | Conversation Host `0.15.0` revision `0000025` and Runner `0.26.0` revision `0000055` were both ready. The migrated package included the checked-in ONNX model. [Terraform apply](https://github.com/katasec/forge-infra/actions/runs/50233891244) |
+| Starting state | The named Text Quality project was already registered. The source came from the separate Phase 81 checkout. |
+| Action | Ran the migrated `mission.mcl` with `The quick brown fox jumps over the lazy dog.` and `--verbose` after correcting the expert prompts. [Demo PR](https://github.com/katasec/forge-mcl/pull/124) |
+| Outcome | PASS. `FeatureExtractor`, `QualityScorer`, and `Explainer` completed in order. The scorer emitted `0.9999970197677612` with the original features, and the final report explained all four values. The CLI exited `0`. [Conversation](https://forge.katasec.com/runs/510e4f62-3c8c-4e0b-b97c-eceb526aa73b/f3c39f8d-feb3-5bb4-99da-b7a48fbfeb9d) |
+| Controlled tests | Core passed 680 non-integration tests, Client 137, Runner 133, and Conversation Host 366. The HTTP tests cover the ordinary response and the existing judge verdict. The independent redundant-path review passed. |
+
 ### `forge project create [folder]`
 
 | Part | Default fact |

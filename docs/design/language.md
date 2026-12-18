@@ -417,6 +417,11 @@ Use `string`, `int`, `float`, `bool`, `object`, or `array` for structured fields
 one JSON object. A consumer can use its declared fields in prompts with `{{field}}`. A step that
 consumes or emits plain text can omit the corresponding declaration.
 
+To migrate older experts, convert key mappings to lists and move ONNX `inputs` and `outputKey`
+into `inputKeys` and `outputKeys`, preserving model input order. Connect structured producers
+directly to their consumers and remove steps whose only job was unpacking JSON. Refresh the lock
+with `forge init`.
+
 ### `role` field
 
 | Value | Behaviour |
