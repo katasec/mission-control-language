@@ -51,7 +51,8 @@ only on the trusted main run. See the [CLI release scripts](https://github.com/k
 | Invocation | `forge run <mission.mcl\|oci-ref> <prompt>` in a folder with `forge.project.json`; no Hands flag and no consent prompt. |
 | No project | `forge run` exits 1 with `No forge.project.json found in the current directory. Run \`forge project create\` to create one.` |
 | Reasoning | The cloud: a new mission conversation in the Conversation Host for each launch, readable after the CLI exits. |
-| Authority | The embedded CLI reviewer checks the original user prompt and exact claimed request in a `NoHands` conversation under the existing project ID. Bob enforces the declared `folders` (`ProjectWorkspace` grants Read, Write, and Edit). An empty folder list gives the mission no Hands tools. |
+| Authority | The embedded CLI reviewer checks the original user prompt and exact claimed request in a `NoHands` conversation under the existing project ID. With folders, Bob uses `ProjectWorkspaceAndTerminal`. Read, Write and Edit stay within declared folders. Approved Bash runs locally from the first folder with the user's permissions and no OS sandbox. An empty folder list gives the mission no Hands tools. |
+| Model | A single hosted provider and model from the mission's `forge.toml` apply across steps and continuations. Without a selection the existing hosted defaults apply. The server owns credentials, endpoints and billing. |
 | Cloud services | ForgeAPI, the Conversation Host, forge-runner and Billing in `cae-forge-dev`, deployed only by a merged forge-infra Terraform PR whose `terraform apply` passed; image tags are in forge-infra `dev/terraform/images.tf`. |
 | Action / result | A real mission writes a file whose bytes are checked independently; the conversation id is printed to stderr and the final answer to stdout. |
 
@@ -63,6 +64,14 @@ the existing sign-in. Both backend revisions were ready after the Terraform appl
 The decision event kept the irrelevant reason, and the mission completed after both experts ran.
 The project list and the mission, experts, and manifest checksums matched before and after. The
 `NoHands` review used the same project ID. [Mission](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/e979c80f-a606-565b-828d-f184c707d489) · [Review](https://forge.katasec.com/runs/0f4fb082-2bd2-4198-9dc8-b87461fa585a/5d0be505-82a0-5d09-94ba-7a3df61778a2)
+
+#### Hosted selection and terminal access
+
+The macOS ARM64 CLI built from merged main `cc90152` used the existing project, normal sign-in
+and default ForgeAPI after [deployment](https://github.com/katasec/forge-infra/actions/runs/50520547145).
+[Shell, read and denial checks](../phases/deslop-replay.md) passed with the hosted default.
+The Opus check recorded `claude-opus-5-5` and zero tokens in Billing. Anthropic declined the
+request for insufficient credits. Paid completion and resumption remain unverified.
 
 #### Phase 81 structured handoff
 

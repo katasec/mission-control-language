@@ -8,6 +8,7 @@
 | | |
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
+| [Deslop replay](phases/deslop-replay.md) | Hosted selection is live. Phase 1 awaits Anthropic account credits for Opus 5.5. |
 
 ## Design docs
 

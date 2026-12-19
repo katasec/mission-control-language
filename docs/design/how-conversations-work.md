@@ -311,7 +311,7 @@ flowchart LR
 ```
 
 1. **One conversation per launch.** `StartAsync` opens the project, creates a new mission
-   conversation whose launch is pinned to `ProjectWorkspace` when the project lists folders and
+   conversation whose launch is pinned to `ProjectWorkspaceAndTerminal` when the project lists folders and
    `NoHands` when it lists none (`MissionConversationService.cs:46-56`), and attaches Hands.
 2. **One turn.** The client submits one `SubmitMissionTurn` with a fresh command id. Named inputs
    (`--input`) are uploaded as content first (`UploadInputAsync`).
@@ -338,9 +338,18 @@ stops Hands and closes the session; it does not cancel a turn on the Host.
 
 ---
 
+### Selecting a hosted model
+
+The client reads `[providers.default]` or the profile named by `using` from the mission's
+`forge.toml`. The immutable package carries only the provider and model. A single profile
+applies to all reachable LLM steps. The Host checks the pair against the supported list.
+Without a selection the existing hosted defaults apply. On start and resume the runner
+uses server credentials and endpoints and reports the selected model to Billing. The
+embedded Hands reviewer runs separately with the hosted default.
+
 ## 5. Hands
 
-Hands let a mission read and change files on the user's machine. The Host only coordinates; the
+Hands let a mission read and change files and run shell commands on the user's machine. The Host only coordinates; the
 local client (Bob, in forge-client) executes.
 
 ### Profiles
@@ -348,8 +357,12 @@ local client (Bob, in forge-client) executes.
 | Profile | Tools the runner declares | Used by |
 |---|---|---|
 | `NoHands` | none | The embedded reviewer and `forge run` when the project lists no folders |
-| `ProjectWorkspace` | Read, Write, Edit | `forge run` when the project lists folders (a new project lists `"."`) |
-| `ProjectWorkspaceAndTerminal` | Read, Write, Edit, Bash | defined; no default client uses it |
+| `ProjectWorkspace` | Read, Write, Edit | Existing file-only launches |
+| `ProjectWorkspaceAndTerminal` | Read, Write, Edit, Bash | `forge run` when the project lists folders |
+
+File operations are restricted to the declared folders. After the existing reviewer and capability
+checks, Bash runs locally in the first folder, with the user's permissions and environment. The
+working directory does not confine a shell command. OS isolation is deferred.
 
 The runner declares tools with Core's `AgentToolDeclarations`, which have real JSON schemas
 (`file_path` required) (`forge-runner/…/Conversations/GenericDurableMissionExecutor.cs`). Core
