@@ -1,0 +1,15 @@
+# Deslop Phase 1 replay
+
+| Item | Decision or evidence |
+|---|---|
+| Goal | Reproduce the three manual assignments on cs-anything `223761a`. Require `claude-opus-5-5` and the recorded shell operations before replay. |
+| Client row 1 | In forge-client, default launches with folders to `ProjectWorkspaceAndTerminal`. Keep empty projects and the reviewer on `NoHands`. Honor existing file-only pins. Map Bash to Core's terminal request and delegate to the existing local workspace after exact request review and policy approval. Deny unreviewed Bash. |
+| Boundary | Hands runs approved commands locally from the first declared folder with the user's permissions and environment. File tools retain folder enforcement. Shell access extends beyond those folders. The operator deferred isolation, including MXC. No command list, new profile, hosted identity, tier or storage changes. |
+| Preflight | Client Release build had zero warnings and 137 tests passed. |
+| Client row 1 review | [forge-client #32](https://github.com/katasec/forge-client/pull/32) at `bc9af5b`. Release build and Native AOT consumer had zero warnings. All 141 tests passed. Review caught a duplicate policy decision in the test fixture. The corrected diff passed simplicity, ownership, style and security checks. |
+| Skills | csharp-expert, microsoft-docs, csharp-refactoring, code-testing, code-simplification, code-review-and-quality, security-and-hardening, run. |
+| Controlled check | Use branch packages in a temporary CLI build until release. The existing dotnet-deslop project declares `baseline/cs-anything` at `223761a` and `baseline/mission-control-language` with personas and style guide from `e5d69d20`. Keep the installed CLI intact. |
+| Observed | Native macOS ARM64 CLI from forge-mcl `5740e22` with local Client and Hands packages, normal login, default ForgeAPI and a reduced process environment. [Bash](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/4379a423-3341-58c3-a7be-103bfbbd1b65) reproduced the local count of 29 C# files, two BuildProject lines and three Go.Agent references. [A write during a read-only request](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/7df81e1b-7aef-5c82-bc45-e2e15dd89fbd) was denied with no marker created. [Read](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/961b2f84-c81c-566d-8617-27f272c84e48) returned matching excerpts from both roots. |
+| Replay blocked | Host admission permits only `default` and `anthropic`. The configured models are GPT-4o and Haiku 4.5. Keep the mission on `opus55`. Do not rerun with a substitute. |
+| Default acceptance | Use the released CLI or merged main install, normal login and default ForgeAPI without overrides. In the existing dotnet-deslop project with the intended source folders declared, run an ordinary agent mission via `forge run`. Check a reviewed source search against numbered lines in the pinned checkout, a denial with no execution, and unchanged file behavior. |
+| Done when | The default checks pass and the Phase 1 results can be compared with the manual ownership findings on the same model and source. |
