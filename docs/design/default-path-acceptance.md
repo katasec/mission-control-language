@@ -70,8 +70,9 @@ The project list and the mission, experts, and manifest checksums matched before
 The macOS ARM64 CLI built from merged main `cc90152` used the existing project, normal sign-in
 and default ForgeAPI after [deployment](https://github.com/katasec/forge-infra/actions/runs/50520547145).
 [Shell, read and denial checks](../phases/deslop-replay.md) passed with the hosted default.
-The Opus check recorded `claude-opus-5-5` and zero tokens in Billing. Anthropic declined the
-request for insufficient credits. Paid completion and resumption remain unverified.
+After funding, [Opus shell verification](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/f36b7af9-3b62-5c1a-83f5-d6c65cace9cb) reproduced the eight expected lines. Billing reported `claude-opus-5-5` before and after the tool call.
+The [Phase 1 replay](../phases/deslop-replay.md) then showed inconsistent relevance verdicts and
+review failures. The operator paused live runs. The revised reviewer still needs live acceptance.
 
 #### Phase 81 structured handoff
 
