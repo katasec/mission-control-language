@@ -370,10 +370,17 @@ gives tools only to `role: agent` experts (`forge-mcl/src/ForgeMission.Core/Runt
 and so its profile, is pinned at creation; every hands attachment must match that immutable pin
 (`ConversationGrain.DecideMissionConversationCreate` and `DecideAttachMissionHands`).
 
-The CLI automatically runs its embedded, tool-free reviewer against the original user prompt and
-the exact claimed tool name and arguments. It binds the prompt to the admitted run and matches the
-observed request and runner command IDs before review. A `relevant` verdict proceeds to Bob's
-workspace checks. Other verdicts, missing context, and reviewer failures submit `DeniedByPolicy`.
+The CLI runs its embedded, tool-free reviewer against the original user prompt and the exact
+claimed tool name and arguments. It binds the prompt to the admitted run and matches the observed
+request and runner command IDs before review. The client looks up the requesting agent by exact
+name in the pinned mission package. The reviewer also receives that agent's assignment before
+input substitution and the relative folder names captured when Hands attached. These help explain
+the request. Only the user's prompt grants authority. The reviewer gets no other expert bodies,
+rendered inputs or resolved root paths from those two fields.
+
+A `relevant` verdict proceeds to Bob's workspace checks. Other verdicts, missing context, and
+reviewer failures submit `DeniedByPolicy`. The event reason distinguishes a rejection from a
+reviewer that could not return a decision.
 Each review opens a `NoHands` conversation under the originating session's pinned Project ID.
 The client checks the declaration identity before creating the review and again before attaching.
 The Host pins the launch and Bob grants zero capabilities for the review. Caller cancellation
