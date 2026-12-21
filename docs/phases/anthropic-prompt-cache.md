@@ -32,7 +32,7 @@ Discovery used csharp-expert, microsoft-docs and dotnet-aot-compat. The managed 
 | Decision | Scope |
 |---|---|
 | Failure | The 2026-12-21 11:23 UTC replay stopped after 26 Opus segments and 25 Luna reviews. Reads stayed at 9,822 tokens for ten continuations and dropped to zero for the next fifteen. The CLI was terminated and the Forge balance held at $23.96. |
-| Owner | ChatClients maps string-valued JSON tool results to their decoded text before writing the Anthropic content string. Leave non-string JSON in its original representation. Preserve checkpoint format, cached history, tool order and error handling. |
+| Owner | Core restores string-valued tool results to their original CLR strings when reading a validated checkpoint. This supersedes an Anthropic-only adapter fix. The existing OpenAI replay fixture also showed extra quotes after a second pause. Leave other JSON values, function arguments, protected reasoning, checkpoint format, tool order and errors intact. |
 | Boundaries | No new serialization layer, caching policy, user settings, data store, tier, identity, credential, permissions, logs or billing changes. Keep existing Hands review and server credentials. |
 | Done when | Reproduce the mismatch offline and verify stable message bytes after successive checkpoints. Use the published CLI, default ForgeAPI, existing dotnet-deslop project and a separate read-only Opus mission with sequential tool calls. Require a later cache read larger than the initial prompt and covering earlier tool content before a single Phase 1 replay at 223761a. |
 
@@ -40,6 +40,6 @@ Preflight passed with SDK 10.0.403, Release, warnings as errors, 708 MCL and 140
 
 | Row | Scope | Verification |
 |---|---|---|
-| 1 | ChatClients 0.5.1 · preserve replayed text and test the Anthropic request | Pending |
+| 1 | Core 0.5.1 · preserve replayed text and test Anthropic and OpenAI requests | Pending |
 | 2 | Runner · consume the published package | Pending |
 | 3 | Infrastructure · pin the verified Runner image | Pending |
