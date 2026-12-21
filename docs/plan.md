@@ -7,8 +7,7 @@
 
 | | |
 |---|---|
-| [Anthropic prompt caching](phases/anthropic-prompt-cache.md) | Fix tool result serialization and verify growing cache reads in isolation. |
-| [Deslop replay](phases/deslop-replay.md) | Stopped after repeated cache misses. Repeat Phase 1 once the isolated check passes. |
+| [Deslop replay](phases/deslop-replay.md) | Cache reuse verified. Empty reviewer outputs and a CLI disconnect blocked the Phase 1 backlog. |
 | **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 

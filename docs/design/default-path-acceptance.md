@@ -76,6 +76,12 @@ review failures. The [V2.7 trial](hands-relevance-evaluation.md) on CLI 0.60.0 r
 review on Luna in the originating project. Verify the requested read, a denial without execution
 and the two models in hosted usage. These live checks remain open.
 
+#### Tool result replay
+
+On 2026-12-21, the installed macOS ARM64 CLI 0.60.0 in dotnet-deslop used the default
+ForgeAPI and Runner 0.30.1. The [isolated Opus check](anthropic-prompt-cache.md#live-verification)
+showed 3,298 then 9,336 then 15,089 cached input tokens, including prior tool results.
+
 #### OpenAI cache accounting
 
 On 2026-12-21, two identical Luna requests through the installed CLI and default ForgeAPI
