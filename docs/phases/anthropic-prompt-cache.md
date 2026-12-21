@@ -14,11 +14,17 @@
 
 Preflight with SDK 10.0.403, Release and warnings as errors passed 37 wire library, 701 MCL, 139 Runner and 149 Platform tests. Terraform formatting and validation passed.
 
+Discovery used csharp-expert, microsoft-docs and dotnet-aot-compat. The managed changes use csharp-refactoring and code-testing. Each check covers code-simplification, code-review-and-quality and security-and-hardening. Default-path acceptance uses run.
+
 | Row | Owner | Verification |
 |---|---|---|
-| 1 | oai-server-dotnet · optional request field and source-generated serialization | Pending |
-| 2 | forge-runner · additive settlement contract | Pending |
-| 3 | forge-mcl · enable automatic caching and total provider counts | Pending |
-| 4 | forge-platform · price cache usage using the published contract | Pending |
-| 5 | forge-runner · consume published packages and settle cache usage | Pending |
-| 6 | forge-infra · deliver Billing then Runner through Terraform | Pending |
+| 1 | [Wire field](https://github.com/katasec/oai-server-dotnet/pull/3) · 4d92590 | PASS · zero warnings, 37 tests, [Models 0.2.1](https://github.com/katasec/oai-server-dotnet/actions/runs/50747040154) |
+| 2 | [Settlement contract](https://github.com/katasec/forge-runner/pull/42) · d9703a8 | PASS · zero warnings, 140 tests including old JSON, [Contracts 0.5.0](https://github.com/katasec/forge-runner/actions/runs/50747468093) |
+| 3 | [Anthropic request and counters](https://github.com/katasec/forge-mcl/pull/131) · b4e9d64 | PASS · zero warnings, 701 tests, [Core 0.5.0](https://github.com/katasec/forge-mcl/actions/runs/50748166629), [ChatClients 0.4.0](https://github.com/katasec/forge-mcl/actions/runs/50748348718) and [four native builds](https://github.com/katasec/forge-mcl/actions/runs/50748155962) |
+| 4 | [Meter](https://github.com/katasec/forge-platform/pull/28) · dde5e17 | PASS · zero warnings, 153 tests including Postgres redelivery, [Billing 0.4.0 image](https://github.com/katasec/forge-platform/actions/runs/50748372982) |
+| 5 | [Segment counts](https://github.com/katasec/forge-runner/pull/43) · 0bd79b7 | PASS · zero warnings and 140 tests with candidate packages and again with published packages. [Runner 0.29.0 image](https://github.com/katasec/forge-runner/actions/runs/50748884849) |
+| 6a | [Billing rollout](https://github.com/katasec/forge-infra/pull/86) · 7f86151 | PASS · single-image plan and [apply](https://github.com/katasec/forge-infra/actions/runs/50749024912). Healthy revision 0000006, 100% traffic |
+| 6b | [Runner rollout](https://github.com/katasec/forge-infra/pull/87) · f27895a | PASS · single-image plan and [apply](https://github.com/katasec/forge-infra/actions/runs/50750173816). Healthy revision 0000058, 100% traffic |
+| Live | [HandsCheck](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/3955a327-3a28-5ae3-9ca8-60a9a42a6aa0) · 2026-12-21 07:21:59 UTC | BLOCKED · installed CLI 0.60.0, normal project and ForgeAPI. Anthropic refused Opus 5.5 before the first tool call. Both revisions logged zero model tokens. Billing charged 22 micro-USD for 1.44 seconds of compute. |
+
+After funding, verify one read-only count of the 29 C# files in the existing dotnet-deslop project. Use the same inventory in the prompt so the first request meets the model's cache minimum. Check Billing logs for a write on the initial request and a read on continuation. Confirm pricing against both counts before measuring any deslop savings.
