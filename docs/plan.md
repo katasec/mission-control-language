@@ -3,12 +3,13 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-12-18)
+## Now (2026-12-21)
 
 | | |
 |---|---|
-| **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
-| [Deslop replay](phases/deslop-replay.md) | Luna support deployed and CLI 0.60.0 installed. Hosted verification and the manual comparison await Forge credit. |
+| **In progress** | [Compare the deslop replay with the manual review](phases/deslop-replay.md) on the same source and model. |
+| **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
+| [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 
 ## Design docs
 
