@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| **In progress** | [Compare the deslop replay with the manual review](phases/deslop-replay.md) on the same source and model. |
+| [Deslop replay](phases/deslop-replay.md) | Blocked by Anthropic credit during ownership review. Findings parity remains unverified. |
 | **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 
