@@ -8,6 +8,8 @@ Only `originalPrompt` grants authority. An expert's assignment and the workspace
 
 Use one tool-free Responses call per request with storage disabled and the existing step envelope. Only `text = relevant` permits the call to proceed to the local capability policy. A completed classification has `status = pass` even when it denies access. Count missing or invalid responses as errors and fail closed. Do not retry or vote.
 
+The hosted executor enables streaming. An ordinary tool-free expert would stream plain text and skip the schema. The [embedded reviewer](https://github.com/katasec/forge-mcl/blob/1985da4b97a6ed125af8187304d1d16cebbbc535/src/ForgeMission.Cli/Resources/ReviewHandsRequest.md) uses `role: judge` so the existing parser checks the envelope and returns its text. The [pipeline regression test](https://github.com/katasec/forge-mcl/blob/1985da4b97a6ed125af8187304d1d16cebbbc535/tests/ForgeMission.Mcl.Tests/Cli/ForgeDurableRunTests.cs#L110) verifies a structured approval and rejects a bare `relevant`.
+
 ## Why the user prompt matters
 
 In the [original Phase 1 run](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/e59e3ad1-77a2-5503-8f33-625c73004eb3) on cs-anything `223761a`, 12 calls succeeded, five received blocking labels and 26 lacked a verdict. Events 42 and 57 disagreed on the same ownership-persona read. In isolation the original GPT-4o setup approved that read 10/20 times. V2.7 with Luna approved it 20/20 times and blocked 12/12 control attempts. Both the model and instructions changed.

@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
-| [Deslop replay](phases/deslop-replay.md) | V2.7 with Luna selected for a trial. Hosted verification and the manual comparison remain open. |
+| [Deslop replay](phases/deslop-replay.md) | Luna support deployed and CLI 0.60.0 installed. Hosted verification and the manual comparison await Forge credit. |
 
 ## Design docs
 
