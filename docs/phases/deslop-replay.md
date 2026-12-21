@@ -14,9 +14,26 @@
 | Default acceptance | Use the released CLI or merged main install, normal login and default ForgeAPI without overrides. In the existing dotnet-deslop project with the intended source folders declared, run an ordinary agent mission via `forge run`. Check a reviewed source search against numbered lines in the pinned checkout, a denial with no execution, and unchanged file behavior. |
 | Done when | The default checks pass and the Phase 1 results can be compared with the manual ownership findings on the same model and source. |
 
+## Hands reviewer rollout
+
+The operator approved [V2.7 with Luna](../design/hands-relevance-evaluation.md) for a deslop trial. This supersedes the earlier restriction to four hosted pairs and the requirement to use the hosted default for the reviewer. It also permits the corresponding Contracts and Billing changes. General release qualification remains open.
+
+| Row | Owner and decision |
+|---|---|
+| Preflight | SDK 10.0.403 Release passed with warnings as errors. Passed 379 Conversations, 148 Platform, 138 Runner and 699 MCL tests excluding integrations. Terraform formatting and validation passed. |
+| 1 | [Conversations #39](https://github.com/katasec/forge-conversations/pull/39) passed 381 tests. [Contracts 0.19.0](https://github.com/katasec/forge-conversations/actions/runs/50711303663) admits Luna under OpenAI and rejects it under Anthropic. No wire change. |
+| 2 | [Platform #27](https://github.com/katasec/forge-platform/pull/27) passed 149 tests and [published Billing 0.3.0](https://github.com/katasec/forge-platform/actions/runs/50710748143). The meter uses [standard short-context rates](https://developers.openai.com/api/docs/pricing) of $0.10 input and $0.50 output per million tokens. Aggregate usage cannot distinguish cache hits or individual requests over 272K input tokens. |
+| 3 | [Runner #41](https://github.com/katasec/forge-runner/pull/41) passed 139 tests with candidate and published Contracts. Start and resume selected and settled the expected model in tests. The existing Responses adapter uses [Luna's default medium effort](https://developers.openai.com/api/docs/models/gpt-6-luna). |
+| 4a | [Infra #84](https://github.com/katasec/forge-infra/pull/84) changed two pins. After [apply](https://github.com/katasec/forge-infra/actions/runs/50712923334), Azure showed Billing 0.3.0 revision 5 and [Runner 0.28.0](https://github.com/katasec/forge-runner/actions/runs/50712094689) revision 57 ready before Host admission. |
+| 4b | [Infra #85](https://github.com/katasec/forge-infra/pull/85) changed only Host. After [apply](https://github.com/katasec/forge-infra/actions/runs/50713353983), Host 0.17.0 revision 27 was healthy with 100% traffic. No global default, new route, identity, storage, retry or credential changes. |
+| 5 | [MCL #130](https://github.com/katasec/forge-mcl/pull/130) passed 701 tests. The packaged judge requests the structured envelope with streaming enabled and rejects a bare approval. Both the V2.7 body hash and the [deslop request](https://github.com/katasec/forge-mcl/blob/66e66948c583e548ad2904d4042a7ed4efc33d83/missions/dotnet-deslop/README.md) matched the isolated replay. |
+| Installed | [CLI 0.60.0](https://github.com/katasec/forge-mcl/actions/runs/50713612617) passed four native builds. Verified the macOS ARM64 checksum, signature and installed commit `66e6694`. From the existing dotnet-deslop project, `forge validate` reported a valid mission. |
+| Blocker | On 2026-12-21, `forge whoami` reported negative credit. No new hosted run was submitted. The pinned checkout was clean at `223761a` and the installed C# skill matched the saved input. |
+| Done when | Normal installed CLI and default ForgeAPI show a successful in-scope read and a blocked out-of-scope request with no execution, billed to the correct models. Replay Phase 1 on the pinned project with the refined prompt and compare with the manual backlog. A positive balance is required. |
+
 ## Hands relevance trial
 
-The same request to read `personas/ownership-reviewer.md` received opposite judgments at events 42 and 57. The operator approved adding context to the current reviewer and has paused live Forge runs. A missing reviewer verdict is a separate failure. Changes to billing, retries, history and the service contracts are outside this trial.
+The same request to read `personas/ownership-reviewer.md` received opposite judgments at events 42 and 57. A missing reviewer verdict is a separate failure. The initial trial added context to the reviewer.
 
 | Row | Owner and decision |
 |---|---|
@@ -27,7 +44,7 @@ The same request to read `personas/ownership-reviewer.md` received opposite judg
 | Verification 1 | [Client #34](https://github.com/katasec/forge-client/pull/34) `bafe705` passed review, 147 tests and package verification. [Client 0.26.0 published](https://github.com/katasec/forge-client/actions/runs/50598910362). |
 | Verification 2 | [MCL #129](https://github.com/katasec/forge-mcl/pull/129) `68a353b` passed review, 699 tests and [four native builds](https://github.com/katasec/forge-mcl/actions/runs/50599171353). Both Release builds were warning-free. Applied the skills listed above except live execution. Documentation-only edits have no runtime gate. |
 | Historical inputs | Used the original saved package, prompt, project declaration and all 43 recorded calls. The new assignment lookup matched the unexpanded body in every case. The serializer preserved the exact prompt, tool name and arguments and included the two relative folder names. Events 42 and 57 produced identical inputs. No tools were executed. |
-| Live verification pending | After the operator lifts the pause, verify the installed CLI and default ForgeAPI with the same explicit read, a broader unrelated read and an out-of-scope write. Confirm the same project and no unauthorised side effects. Controlled tests alone cannot establish improved LLM judgments. |
+| Live verification pending | Follow the rollout checks above. Confirm the same project and no unauthorised side effects. |
 
 ## Hosted model selection
 
