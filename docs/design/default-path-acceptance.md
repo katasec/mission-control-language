@@ -76,6 +76,12 @@ review failures. The [V2.7 trial](hands-relevance-evaluation.md) on CLI 0.60.0 r
 review on Luna in the originating project. Verify the requested read, a denial without execution
 and the two models in hosted usage. These live checks remain open.
 
+#### OpenAI cache accounting
+
+On 2026-12-21, two identical Luna requests through the installed CLI and default ForgeAPI
+produced [one cache write followed by a read](openai-cache-accounting.md#live-verification).
+Billing charged the two segments once each. Both debits matched the rate table.
+
 #### Phase 81 structured handoff
 
 | Fact | Observation |

@@ -7,7 +7,6 @@
 
 | | |
 |---|---|
-| **In progress** | [OpenAI cache accounting](phases/openai-cache-accounting.md) through existing Runner settlements and Billing rates. |
 | [Anthropic prompt caching](phases/anthropic-prompt-cache.md) | Deployed. Live cache verification awaits Anthropic API credit. |
 | [Deslop replay](phases/deslop-replay.md) | Blocked by Anthropic credit during ownership review. Findings parity remains unverified. |
 | **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
