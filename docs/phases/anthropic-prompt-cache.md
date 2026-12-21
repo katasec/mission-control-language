@@ -27,4 +27,19 @@ Discovery used csharp-expert, microsoft-docs and dotnet-aot-compat. The managed 
 | 6b | [Runner rollout](https://github.com/katasec/forge-infra/pull/87) · f27895a | PASS · single-image plan and [apply](https://github.com/katasec/forge-infra/actions/runs/50750173816). Healthy revision 0000058, 100% traffic |
 | Live | [HandsCheck](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/3955a327-3a28-5ae3-9ca8-60a9a42a6aa0) · 2026-12-21 07:21:59 UTC | BLOCKED · installed CLI 0.60.0, normal project and ForgeAPI. Anthropic refused Opus 5.5 before the first tool call. Both revisions logged zero model tokens. Billing charged 22 micro-USD for 1.44 seconds of compute. |
 
-After funding, verify one read-only count of the 29 C# files in the existing dotnet-deslop project. Use the same inventory in the prompt so the first request meets the model's cache minimum. Check Billing logs for a write on the initial request and a read on continuation. Confirm pricing against both counts before measuring any deslop savings.
+## Stable tool result replay
+
+| Decision | Scope |
+|---|---|
+| Failure | The 2026-12-21 11:23 UTC replay stopped after 26 Opus segments and 25 Luna reviews. Reads stayed at 9,822 tokens for ten continuations and dropped to zero for the next fifteen. The CLI was terminated and the Forge balance held at $23.96. |
+| Owner | ChatClients maps string-valued JSON tool results to their decoded text before writing the Anthropic content string. Leave non-string JSON in its original representation. Preserve checkpoint format, cached history, tool order and error handling. |
+| Boundaries | No new serialization layer, caching policy, user settings, data store, tier, identity, credential, permissions, logs or billing changes. Keep existing Hands review and server credentials. |
+| Done when | Reproduce the mismatch offline and verify stable message bytes after successive checkpoints. Use the published CLI, default ForgeAPI, existing dotnet-deslop project and a separate read-only Opus mission with sequential tool calls. Require a later cache read larger than the initial prompt and covering earlier tool content before a single Phase 1 replay at 223761a. |
+
+Preflight passed with SDK 10.0.403, Release, warnings as errors, 708 MCL and 140 Runner non-integration tests. Terraform formatting and validation passed.
+
+| Row | Scope | Verification |
+|---|---|---|
+| 1 | ChatClients 0.5.1 · preserve replayed text and test the Anthropic request | Pending |
+| 2 | Runner · consume the published package | Pending |
+| 3 | Infrastructure · pin the verified Runner image | Pending |
