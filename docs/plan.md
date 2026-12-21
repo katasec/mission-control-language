@@ -7,8 +7,7 @@
 
 | | |
 |---|---|
-| [Anthropic prompt caching](phases/anthropic-prompt-cache.md) | Deployed. Live cache verification awaits Anthropic API credit. |
-| [Deslop replay](phases/deslop-replay.md) | Blocked by Anthropic credit during ownership review. Findings parity remains unverified. |
+| [Deslop replay](phases/deslop-replay.md) | Cache reuse verified. Empty reviewer outputs and a CLI disconnect blocked the Phase 1 backlog. |
 | **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 
