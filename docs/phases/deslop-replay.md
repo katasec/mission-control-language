@@ -14,9 +14,22 @@
 | Default acceptance | Use the released CLI or merged main install, normal login and default ForgeAPI without overrides. In the existing dotnet-deslop project with the intended source folders declared, run an ordinary agent mission via `forge run`. Check a reviewed source search against numbered lines in the pinned checkout, a denial with no execution, and unchanged file behavior. |
 | Done when | The default checks pass and the Phase 1 results can be compared with the manual ownership findings on the same model and source. |
 
+## Hands reviewer rollout
+
+The operator approved [V2.7 with Luna](../design/hands-relevance-evaluation.md) for a deslop trial. This supersedes the earlier restriction to four hosted pairs and the requirement to use the hosted default for the reviewer. It also permits the corresponding Contracts and Billing changes. General release qualification remains open.
+
+| Row | Owner and decision |
+|---|---|
+| 1 | Conversations adds `openai` / `gpt-6-luna` to the existing shared supported pairs, publishes Contracts 0.19.0 and admits the pair through the normal Host check. No message shape change. |
+| 2 | Platform Billing uses the [standard short-context rates](https://developers.openai.com/api/docs/pricing) of $0.10 input and $0.50 output per million tokens in the existing per-model meter. Preserve compute pricing. The settlement signal aggregates usage and cannot distinguish cache hits or individual requests over 272K input tokens. |
+| 3 | Runner uses Contracts 0.19.0 for the same pair check. Confirm the selected model reaches execution and settlement. Keep the existing OpenAI Responses adapter and Luna's [default medium effort](https://developers.openai.com/api/docs/models/gpt-6-luna). |
+| 4 | Roll out Billing and Runner before admitting Luna on Host through forge-infra. Verify the planned image changes and apply. Existing API and client relay the unchanged selection. No global default, new route, identity, storage, retry or credential changes. |
+| 5 | MCL embeds the tested V2.7 body. Pin Luna via the existing package constructor for the tool-free reviewer only. Keep the original project, 30-second deadline, fail-closed verdicts and local capability checks. Document the explicit user request for supporting documents in the mission README. Keep the experts on Opus. |
+| Done when | Normal installed CLI and default ForgeAPI show a successful in-scope read and a blocked out-of-scope request with no execution, billed to the correct models. Replay Phase 1 on the pinned project with the refined prompt and compare with the manual backlog. A positive balance is required. |
+
 ## Hands relevance trial
 
-The same request to read `personas/ownership-reviewer.md` received opposite judgments at events 42 and 57. The operator approved adding context to the current reviewer and has paused live Forge runs. A missing reviewer verdict is a separate failure. Changes to billing, retries, history and the service contracts are outside this trial.
+The same request to read `personas/ownership-reviewer.md` received opposite judgments at events 42 and 57. A missing reviewer verdict is a separate failure. The initial trial added context to the reviewer.
 
 | Row | Owner and decision |
 |---|---|
@@ -27,7 +40,7 @@ The same request to read `personas/ownership-reviewer.md` received opposite judg
 | Verification 1 | [Client #34](https://github.com/katasec/forge-client/pull/34) `bafe705` passed review, 147 tests and package verification. [Client 0.26.0 published](https://github.com/katasec/forge-client/actions/runs/50598910362). |
 | Verification 2 | [MCL #129](https://github.com/katasec/forge-mcl/pull/129) `68a353b` passed review, 699 tests and [four native builds](https://github.com/katasec/forge-mcl/actions/runs/50599171353). Both Release builds were warning-free. Applied the skills listed above except live execution. Documentation-only edits have no runtime gate. |
 | Historical inputs | Used the original saved package, prompt, project declaration and all 43 recorded calls. The new assignment lookup matched the unexpanded body in every case. The serializer preserved the exact prompt, tool name and arguments and included the two relative folder names. Events 42 and 57 produced identical inputs. No tools were executed. |
-| Live verification pending | After the operator lifts the pause, verify the installed CLI and default ForgeAPI with the same explicit read, a broader unrelated read and an out-of-scope write. Confirm the same project and no unauthorised side effects. Controlled tests alone cannot establish improved LLM judgments. |
+| Live verification pending | Follow the rollout checks above. Confirm the same project and no unauthorised side effects. |
 
 ## Hosted model selection
 

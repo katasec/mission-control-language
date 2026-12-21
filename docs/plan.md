@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **NEXT STEP** | Build the [Stage 1 supervisor mission](design/product.md#stage-1--mvp). |
-| [Deslop replay](phases/deslop-replay.md) | Hands reviewer context passed controlled tests. Live verification remains paused by request. |
+| [Deslop replay](phases/deslop-replay.md) | V2.7 with Luna selected for a trial. Hosted verification and the manual comparison remain open. |
 
 ## Design docs
 

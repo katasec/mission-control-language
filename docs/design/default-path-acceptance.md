@@ -72,7 +72,9 @@ and default ForgeAPI after [deployment](https://github.com/katasec/forge-infra/a
 [Shell, read and denial checks](../phases/deslop-replay.md) passed with the hosted default.
 After funding, [Opus shell verification](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/f36b7af9-3b62-5c1a-83f5-d6c65cace9cb) reproduced the eight expected lines. Billing reported `claude-opus-5-5` before and after the tool call.
 The [Phase 1 replay](../phases/deslop-replay.md) then showed inconsistent relevance verdicts and
-review failures. The operator paused live runs. The revised reviewer still needs live acceptance.
+review failures. The [V2.7 trial](hands-relevance-evaluation.md) requires a separate tool-free
+review on Luna in the originating project. Verify the requested read, a denial without execution
+and the two models in hosted usage. These live checks remain open.
 
 #### Phase 81 structured handoff
 
