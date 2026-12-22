@@ -1,6 +1,8 @@
 # Local CLI execution
 
-**Next** — verify the clean merged baseline, then map the hosted continuation and client execution boundaries for the CLI integration. The machine profile is agreed. The released CLI still performs hosted inference.
+**Next** — resolve [account credit policy](#open-before-dispatch-implementation) before enabling inference. Continue [forge-mcl #138](https://github.com/katasec/forge-mcl/pull/138) on `adeen/subscription-cli`. The released CLI still performs hosted inference.
+
+Preflight on clean merged main passed with zero warnings and 1,382 non-integration tests across forge-mcl `080f089` (714), forge-client `f5b0b0e` (147), forge-conversations `153a830` (381) and forge-runner `83244d3` (140).
 
 ## Dependency repair verified on 2026-12-22
 
@@ -34,6 +36,39 @@ The user's `~/.forge/config.json` chooses inference for every mission, including
 | Hosted models from the mission's `forge.toml` | `{"localCli":{"provider":"hosted"}}` |
 
 Use JSON alone for now. The one-time [forge configure command](../backlog.md) is deferred.
+
+## Implementation on `adeen/subscription-cli`
+
+| Row | Branch evidence | Remaining |
+|---|---|---|
+| 1. First-use settings | [7d465b8](https://github.com/katasec/forge-mcl/commit/7d465b8e0694f2a3bd9a1b47e4485a82c096dbe0) used `csharp-refactoring` and `code-testing`. All 718 tests passed, including 19 config cases. Build and Native AOT publish had zero warnings. Simplicity, quality and security reviews passed. Native macOS ARM64 `forge --help` in a clean test home wrote Claude Opus 5.5 and preserved Codex and hosted selections byte for byte. | Branch evidence only. Keep in draft until the run path consumes the setting. Verify on the installed product. |
+
+The CLI owns the existing atomic settings writer. Its error names an unwritable file and exits before dispatch. The user can restore write access and retry. Preserve existing profiles even if incomplete. Validate them at run selection. Never accept a mission, appsettings or environment override.
+
+## Integration design review
+
+| Boundary | Owner and verification |
+|---|---|
+| Identity and routing | The existing platform key authenticates to ForgeAPI (tier 1). Conversation Host (tier 2) owns the conversation, launch, claim, cancellation and history. Its private Service Bus commands and body store (tier 3) retain their current identities and access. No public ingress, role, store or cross-context data access changes. |
+| Model execution | Runner (tier 2) renders the prompt from the validated package. The client invokes only the provider and model authorized by its machine settings for the matching run. The provider CLI owns sign-in and sends the text to its provider. No subscription secrets in Forge, mission files, child arguments or events. |
+| Settlement | Runner reports only its own elapsed compute for CLI segments with zero model and cache tokens. Billing retains its existing ledger and rates. Verify zero hosted provider calls and compare the settled amount with elapsed compute, excluding client wait time. |
+| Trust | These are Type 1 boundaries. Never accept an agent tool name, a mission profile or a reattached launch alone as authority to invoke a local model. Verify replay rejection, cancellation, forged arguments, downloaded packages and a project with no workspace folders. |
+
+### Dependencies identified during discovery
+
+| Owner | Required change and observation |
+|---|---|
+| Core | Reuse `DurableMissionPackageValidator.ResolveSelection` and its existing hash. Pin a single machine selection for LLM missions and preserve code-only runs. Reuse `DirectExpertRunner` message rendering and result parsing. Serialize pausable parallel branches. `PipelineRunner.AdvanceReplay` must handle the non-agent consolidation step. Expect four real outputs, one start and completion each, no empty completions or repeated inference. |
+| Contracts and Host | Distinguish a client inference request from every model-selected tool. Validate the pin and the work type together at admission and resume. Keep the correlated request, durable claim and result protocol. Arguments, reply and continuation each have a 4 MiB body budget. A limit error must end the run visibly. |
+| Runner | Bind the client selection before constructing any provider client. Use the existing outbox, checkpoint and resumed step log. Never treat a failed inference as text passed to the next step. |
+| Client | Bind the locally selected package before attaching. Require the matching launch, request, turn and winning claim. Keep all workspace operations under the existing relevance check and capability policy. Reuse Core's bounded `ChildProcess.ExchangeAsync` outside Bob with a clean environment, trusted executable, fixed arguments, isolated directory, stdin only and kill-on-cancellation. |
+| CLI | Validate the profile from the machine file alone. Prove JSON selection, first-run behavior and errors in the real process. Explicit hosted selection keeps the mission's provider settings. |
+
+### Open before dispatch implementation
+
+**Billing decision pending** — Forge can exclude API keys and stop when the CLI reports a limit. Claude and Codex can spend separate subscription credits automatically before reporting a limit. Should Forge respect the CLI account’s own credit settings? The alternative requires blocking execution whenever included usage cannot be verified. See [Claude usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) and [Codex credits](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business). Neither choice authorizes Forge to fall back to API keys or hosted models.
+
+**Isolation check** — Claude Code 2.1.337 `--safe-mode` retains administrator-managed hooks. Codex 0.174.0 `--ignore-user-config` skips user TOML only. Verify confinement before invocation. The benchmark observed no tool calls and cannot prove enforcement.
 
 ## Design checks
 
