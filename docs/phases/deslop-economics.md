@@ -1,6 +1,6 @@
 # Deslop economics
 
-**Price passed on the two samples. Quality and reliability remain open.** The best completed project trial recovered 7 of 21 groups for $0.064774. It found the shared agent launcher and Converter split, but missed the AppMode split. Keep the current mission unchanged. Next, resolve configuration-based hosted model selection for B, then compare on the same pinned inputs.
+**Quality and reliability remain open.** The best hosted project trial recovered 7 of 21 groups for $0.064774. Each subscription CLI recovered 17. The selected follow-up is [local CLI execution](local-cli-execution.md). Hosted Terra remains pending.
 
 Compare against the [manual Phase 1 backlog](../playbooks/runs/dotnet-deslop/cs-anything-src/2026-11-28-145026/phase-1-backlog.md) on cs-anything `223761a`. Its table contains 30 work rows in 21 numbered groups, including 6a–f, 7a–d and 10a–b. Exclude deferred items. The [Opus C# result](deslop-replay.md#reviewer-output) cost $2.61 for one reviewer. Keep that separate from full-mission costs.
 
@@ -17,6 +17,17 @@ Compare against the [manual Phase 1 backlog](../playbooks/runs/dotnet-deslop/cs-
 | D | Same evidence and reviewer assignments as C, offline Qwen3.5 2B via MLX on M2 Pro with 16 GB. | All three reviewers hit the local test limit of 4,096 tokens in 772s total. The first echoed skill instructions. The others repeated claims 56 and 120 times. No consolidation or provider charge. |
 | D2 | Local caller and layout questions on the index alone. | In 48s the model claimed self-calls absent from the map and repeated layout text. No usable review. This test covers only this model and setup. |
 | Diff | Two-file slice of `ce5739c..223761a`, Diff.cs and Go.cs, 19 added lines and 7 removed. Supply the full snapshot for caller context. | [run cab0eb3a](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/cab0eb3a-75cb-56db-ada1-d3cf5527c09f) completed in 51s, $0.053745. Identified the shared build wrapper (#9). The other recommendation changes agent output handling and needs separate review. |
+
+## Subscription CLI benchmark
+
+On 2026-12-22 each CLI ran the three C2 reviewers sequentially with matching prompt hashes, then consolidated its own tables. The reference answers stayed out of the prompts. Both used fresh sessions with no observed tool calls. Model defaults differed. One trial per CLI measures coverage of known issues only. Wall times include consolidation and are not comparable with the parallel hosted run.
+
+| Client | Groups | High priority | Time | Billing evidence |
+|---|---|---|---|---|
+| Claude Code 2.1.337, Opus 5.5 | 17/21 | 2/3 | 14m 25s | Max login. All four calls reported no API key or overage. |
+| Codex 0.174.0, GPT-6.3 Astra | 17/21 | 3/3 | 19m 32s | ChatGPT login enforced. CLI credit balance unchanged. |
+
+Both matched 15 groups in common. Codex also matched the AppMode split and the full dead-code and visibility group. Opus also distinguished the two Escape helpers and the private field conventions. Neither report met the 19-group target alone. See the line-by-line comparison in `~/forge-projects/dotnet-deslop/findings/dotnet-deslop/cs-anything/2026-12-22-103838-326-cli/comparison.md`.
 
 ## Interpretation
 
