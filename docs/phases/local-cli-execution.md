@@ -1,6 +1,8 @@
 # Local CLI execution
 
-**Blocked at preflight.** The [supervisor workflow](../design/supervisor-workflow.md) stopped implementation on 2026-12-22. The [backlog](../backlog.md) records the YamlDotNet failure on unmodified forge-mcl main. No feature code or deployment. Documentation-only checkpoint, default-path acceptance N/A for these notes.
+**Design pending.** Resolve the two decisions below before implementing local CLI execution. No feature code has shipped.
+
+The YamlDotNet 18.1.2 fix passed independent review in [forge-mcl #136](https://github.com/katasec/forge-mcl/pull/136). Merged main `0bfa3a6` passed the warning-as-error build and 714 non-integration tests. [CI](https://github.com/katasec/forge-mcl/actions/runs/50985014013) passed all four native targets. The checksum-verified [v0.65.1](https://github.com/katasec/forge-mcl/releases/tag/v0.65.1) macOS ARM64 CLI validated `missions/text-quality-demo`.
 
 ## Scope
 
