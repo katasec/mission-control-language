@@ -1,6 +1,6 @@
 # Deslop economics
 
-**Quality and reliability remain open.** The best hosted project trial recovered 7 of 21 groups for $0.064774. Each subscription CLI recovered 17. The selected follow-up is [local CLI execution](local-cli-execution.md). Hosted Terra remains pending.
+**Quality remains open.** The [Forge subscription replay](#forge-subscription-replay) recovered 16/21 with Claude and 17/21 with Codex. Both recovered all three high-priority groups. The best hosted project trial recovered 7/21 for $0.064774. Hosted Terra remains pending.
 
 Compare against the [manual Phase 1 backlog](../playbooks/runs/dotnet-deslop/cs-anything-src/2026-11-28-145026/phase-1-backlog.md) on cs-anything `223761a`. Its table contains 30 work rows in 21 numbered groups, including 6a–f, 7a–d and 10a–b. Exclude deferred items. The [Opus C# result](deslop-replay.md#reviewer-output) cost $2.61 for one reviewer. Keep that separate from full-mission costs.
 
@@ -28,6 +28,21 @@ On 2026-12-22 each CLI ran the three C2 reviewers sequentially with matching pro
 | Codex 0.174.0, GPT-6.3 Astra | 17/21 | 3/3 | 19m 32s | ChatGPT login enforced. CLI credit balance unchanged. |
 
 Both matched 15 groups in common. Codex also matched the AppMode split and the full dead-code and visibility group. Opus also distinguished the two Escape helpers and the private field conventions. Neither report met the 19-group target alone. See the line-by-line comparison in `~/forge-projects/dotnet-deslop/findings/dotnet-deslop/cs-anything/2026-12-22-103838-326-cli/comparison.md`.
+
+## Forge subscription replay
+
+Both installed CLI profiles completed the C2 mission on 2026-12-22. [Delivery and verification](local-cli-execution.md) cover the shared client, Host and Runner.
+
+| Result | Manual groups | High priority | Elapsed | Forge compute |
+|---|---:|---:|---:|---:|
+| [Claude Code, Opus 5.5](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/fa64eb10-c10e-5642-91a0-924afa1f92ae) | 16/21 | 3/3 | 11m 18s | $0.000023 |
+| [Codex, GPT-6.3 Astra](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/d11dc7b0-651f-593d-8401-058d128fd4b8) | 17/21 | 3/3 | 24m 21s | $0.000040 |
+
+All three system prompts matched the standalone reviewer inputs exactly for each CLI. Forge also passed the original 780-character user message. Each model consolidated its own tables. Each final report matched the stored answer plus a newline. Both found the shared agent launcher, AppMode workflow split and Converter split. Neither recovered all the command-line defaults, unused members and visibility changes, or documentation inconsistencies. Partial matches are excluded. The two completed reports together cover 18/21.
+
+The initial subscription trials ran concurrently. The completed Codex trial ran alone after the stream fixes. Each used one local CLI at a time. These timings include different levels of concurrency. The five Forge settlements per successful run exclude provider subscriptions and any overages. Two interrupted Codex attempts cost another $0.000042 in compute. Their completed reviewer calls needed repeating.
+
+See `~/forge-projects/dotnet-deslop/findings/dotnet-deslop/cs-anything/2026-12-22-195500-968-forge-cli/comparison.md` for the line-by-line scores. The next quality check is the three shared gaps, with the original 19/21 threshold.
 
 ## Interpretation
 
@@ -86,4 +101,4 @@ For B, the proposed design keeps the model choice in `forge.toml`. For existing 
 
 Run hosted tests serially with the installed CLI, normal login and default ForgeAPI from the existing dotnet-deslop project. Keep the pinned checkout, original request, Hands authorization and skills. Save reports and logs under `findings/dotnet-deslop/cs-anything/<timestamp>/`. Measure actual charges, elapsed time, coverage and final findings. Keep the reference backlog out of model inputs.
 
-These are experiments with existing interfaces. No runtime, billing, authorization, infrastructure, credential or default mission changes. Local tests are separate from hosted acceptance.
+The initial benchmark used existing interfaces. The subsequent subscription integration is recorded separately. Direct CLI tests and runs through Forge have separate results.

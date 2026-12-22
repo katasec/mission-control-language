@@ -20,7 +20,7 @@ table disagree, ask the operator; do not infer from git history.
 | Project file | Every run needs `forge.project.json` (or `--project <file>`); without one, `forge run` stops with a clear message. `forge project create` writes it. There is no mission version pinning and no `<Mission>@1` declaration. |
 | Hands folders | Hands may touch only the folders listed in `folders`. A new project lists `"."`. An empty list gives the mission no Hands tools. A relative path resolves against the first listed folder, and an absolute path may target any listed folder (`WorkspaceGuard.TryResolve`). The CLI reviews each claimed request against the original user prompt before Bob applies the workspace boundary. |
 | One client path | `forge run` opens the project, creates a new conversation each launch, attaches Hands, submits one turn and follows it to the end through forge-client. No flag, mode or check lives only in the CLI. The local history copy under `~/.forge/sessions` is written by forge-client's open step. |
-| Hands relevance | The CLI submits each claimed call to a separate tool-free [V2.7 judge](hands-relevance-evaluation.md) on OpenAI `gpt-6-luna` in the same project. Only the user's original prompt grants authority. Only a completed `relevant` verdict proceeds to the existing local capability policy. The primary mission keeps its own model. |
+| Hands relevance | The CLI submits each claimed workspace operation to a separate tool-free [V2.7 judge](hands-relevance-evaluation.md) on OpenAI `gpt-6-luna` in the same project. Only the user's original prompt grants authority. Only a completed `relevant` verdict proceeds to the existing local capability policy. The primary mission keeps its own model. |
 | Complete turn | The client returns every expert step (attempt and output), Hands requests and results, errors and the final answer; the caller chooses what to show. `forge run` prints the final answer to stdout unchanged (plus a newline), diagnostics and the conversation ID to stderr, and one verbose flag renders the turn's detail to stderr. The full record stays in the Conversation Host. |
 | Code steps | A mission may mix `exec`, `onnx` and similar code steps with `llm` steps. Code runs in the cloud runner as part of the brain; Hands governs client tool calls only. There is no "contains code" marker. |
 | State ownership | The Conversation Host owns durable state: event log, mission content, input bytes, output files. The runner keeps only scratch and re-reads from the Host (the brain/session split of Anthropic's [Managed Agents design](https://www.anthropic.com/engineering/managed-agents)). |
@@ -339,14 +339,43 @@ stops Hands and closes the session; it does not cancel a turn on the Host.
 
 ---
 
-### Selecting a hosted model
+### Selecting a model
 
 The client reads `[providers.default]` or the profile named by `using` from the mission's
 `forge.toml`. The immutable package carries only the provider and model. A single profile
-applies to all reachable LLM steps. The Host checks the pair against the supported list.
-Without a selection the existing hosted defaults apply. On start and resume the runner
-uses server credentials and endpoints and reports the selected model to Billing. The
-embedded Hands reviewer runs separately with the hosted default.
+applies to all reachable LLM steps, including continuations. This also applies to downloaded
+missions. Machine configuration supplies Forge endpoints and cannot override model routing.
+
+For hosted profiles the Host checks the pair against the supported list. Without a selection
+the existing hosted defaults apply. The runner uses server credentials and endpoints and
+reports the selected model to Billing. The Hands reviewer runs separately on Luna.
+
+For `provider = "cli"`, the profile also names `cli = "claude"` or `cli = "codex"`.
+The package pins `claude-cli` or `codex-cli` and the requested model. The Host requires
+`NoHands` for these runs. The runner renders each prompt, checkpoints the step and requests
+`ClientInference` through the existing claim and result exchange. Only that reserved request
+can run under a CLI pin. A hosted pin cannot request it.
+
+The initiating client checks the launch, turn and claim before starting the selected CLI
+with tools disabled. The signed-in CLI owns account limits and overage settings. Forge
+passes the prompt on stdin and returns the final text to the waiting step. Missing sign-in,
+interruption or invalid output ends the run. There is no provider API key or hosted fallback.
+Forge keeps the conversation history, sees inputs and results, and bills hosted compute.
+The runner reports zero hosted model tokens. Supply all evidence as input for these runs.
+
+Only the initiating client can invoke the CLI. A saved conversation or a later attachment
+cannot grant that permission. The client runs a fixed executable outside the project in a
+private temporary directory with a clean environment. It checks subscription sign-in and
+rejects unexpected tool events, truncated replies and empty results. The executable and
+administrator policy are trusted. This does not provide OS sandboxing. The per-call limits
+are 30 minutes, 16 MiB stdout, 1 MiB stderr and 4 MiB for the final message.
+
+While a local call runs, the event stream may stay silent for several minutes. After a
+premature close or two minutes without a complete line, the client discards any partial
+frame from the established stream. The existing follow loop
+reopens the stream after the last complete durable event. The original client process keeps
+the active claim. It does not repeat the model call or submit the turn again. Cancellation
+still stops the child process and cancels the turn.
 
 ## 5. Hands
 
