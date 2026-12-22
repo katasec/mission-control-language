@@ -7,8 +7,9 @@
 
 | | |
 |---|---|
-| [Deslop replay](phases/deslop-replay.md) | C# returned 27 findings. Anthropic credit blocks isolated ownership and style reviews before the full replay. |
-| **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
+| [Deslop economics](phases/deslop-economics.md) | Luna met the price targets, with best recovery of 7/21 groups. Resolve configuration-based model selection before comparing Terra. |
+| [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
+| [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 
 ## Design docs
