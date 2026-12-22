@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| [Local CLI execution](phases/local-cli-execution.md) | The dependency blocker is cleared. Settle orchestration and consent for subscription use before implementation. |
+| [Local CLI execution](phases/local-cli-execution.md) | Hosted orchestration selected. Fix the published Core dependency blocking three consumers, then confirm local consent. |
 | [Deslop economics](phases/deslop-economics.md) | Both subscription CLIs matched 17/21 groups in isolation. Hosted Luna matched 7/21. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |

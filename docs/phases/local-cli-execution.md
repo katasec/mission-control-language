@@ -1,6 +1,6 @@
 # Local CLI execution
 
-**Design pending.** Resolve the two decisions below before implementing local CLI execution. No feature code has shipped.
+**Preflight stopped.** The CLI source passed. The separately published Core package still blocks the client, Conversation Host and Runner. See the [dependency repair](../backlog.md) before implementing the feature.
 
 The YamlDotNet 18.1.2 fix passed independent review in [forge-mcl #136](https://github.com/katasec/forge-mcl/pull/136). Merged main `0bfa3a6` passed the warning-as-error build and 714 non-integration tests. [CI](https://github.com/katasec/forge-mcl/actions/runs/50985014013) passed all four native targets. The checksum-verified [v0.65.1](https://github.com/katasec/forge-mcl/releases/tag/v0.65.1) macOS ARM64 CLI validated `missions/text-quality-demo`.
 
@@ -8,11 +8,14 @@ The YamlDotNet 18.1.2 fix passed independent review in [forge-mcl #136](https://
 
 Use the existing `forge run` command and expert prompts with a signed-in Claude Code or Codex CLI. Start with the tool-free, supplied-evidence workflow from the [subscription benchmark](deslop-economics.md#subscription-cli-benchmark). Preserve the hosted default. Keep subscription credentials in the original client. Stop on missing subscription authentication, failure or exhaustion without falling back to a provider API key.
 
-## Decisions required before implementation
+## Execution boundary
+
+The operator selected hosted orchestration and run history. Keep the existing ForgeAPI, Conversation Host, Runner and billing path. Forge sees mission inputs and outputs. Bill normal hosted compute. Only model inference moves to the signed-in CLI on the user's machine. The provider still receives prompts. No second interpreter or offline mission mode.
+
+## Decision required before implementation
 
 | Boundary | Open question |
 |---|---|
-| Orchestration, data and billing | Should the hosted Conversation Host keep prompts, results and history and settle runner compute, or should the entire mission stay local? |
 | Authority | What user-controlled setting or confirmation authorizes the selected CLI? Mission content, including a downloaded package, cannot itself grant access to subscription usage. |
 
 ## Design checks
