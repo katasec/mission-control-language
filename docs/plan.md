@@ -7,8 +7,7 @@
 
 | | |
 |---|---|
-| [Local CLI execution](phases/local-cli-execution.md) | Profile writer in draft. Confirm account credit policy before enabling CLI inference. |
-| [Deslop economics](phases/deslop-economics.md) | Both subscription CLIs matched 17/21 groups in isolation. Hosted Luna matched 7/21. |
+| [Deslop economics](phases/deslop-economics.md) | Address the remaining coverage gaps. Forge with Claude matched 16/21 and Codex 17/21 against a 19/21 target. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
