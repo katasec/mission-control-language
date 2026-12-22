@@ -3,11 +3,11 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-12-21)
+## Now (2026-12-22)
 
 | | |
 |---|---|
-| [Deslop replay](phases/deslop-replay.md) | Cache reuse verified. Empty reviewer outputs and a CLI disconnect blocked the Phase 1 backlog. |
+| [Deslop replay](phases/deslop-replay.md) | C# returned 27 findings. Anthropic credit blocks isolated ownership and style reviews before the full replay. |
 | **NEXT STEP** | [Resume a failed mission](phases/failed-mission-recovery.md) after a provider error without repeating completed Hands work. |
 | [Stage 1 supervisor mission](design/product.md#stage-1--mvp) | Planned after recovery. |
 

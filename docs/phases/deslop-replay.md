@@ -1,5 +1,29 @@
 # Deslop Phase 1 replay
 
+## Reviewer output
+
+| Item | Decision or evidence |
+|---|---|
+| Cause | In run `2a1e87c2`, C# and ownership each ended at 4,096 output tokens with finish reason `length`. Forge accepted empty text. |
+| Preflight | SDK 10.0.403, Release, zero warnings. MCL 709 and Runner 140 non-integration tests passed. Terraform formatting and validation passed. |
+| 1 | MCL ChatClients 0.5.1 sets the Anthropic default to 16,384 and honors explicit limits. Map `max_tokens` to a visible truncation error with `Length` and usage on both response paths. Use the existing Core error handling before tool capture or output. Defer streamed tool parsing until the stop reason is known. Preserve final usage, cancellation and premature stream failure. No retries or extra configuration. |
+| 2 | Runner consumes ChatClients 0.5.1 via its existing dependency. |
+| 3 | Infra rolls out only Runner 0.30.2 via GitOps. No change to tier, data ownership, storage, identity, authorization, services or credentials. |
+| Verification | [MCL #134](https://github.com/katasec/forge-mcl/pull/134) `ff6b866` passed 714 tests, package validation and four native builds. [Runner #46](https://github.com/katasec/forge-runner/pull/46) `73c40aa` passed 140 tests against candidate and published packages. Both Release builds had zero warnings. [Infra #91](https://github.com/katasec/forge-infra/pull/91) `3839d10` passed format and validation. [Apply](https://github.com/katasec/forge-infra/actions/runs/50946484082) left revision 61 healthy and alone. All three rows passed independent review. |
+| Isolation | Concurrent tests hit the 30-second Hands deadline. Confirmed interruption of all three with no pending requests. Run one at a time. [C# alone](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/71b891da-b26f-5783-a59f-2393abdbf391) read 43/43 files with 63 successful Hands calls. A tool turn used 4,342 output tokens. The next call hit the HTTP client’s 100-second timeout at 01:57:46 UTC. |
+| Follow-up preflight | SDK 10.0.403 Release, zero warnings, MCL 714 and Runner 140 tests passed. Terraform formatting and validation passed. |
+| 4 | [MCL #135](https://github.com/katasec/forge-mcl/pull/135) `e72aa58` gives the Anthropic client five minutes. Caller cancellation and a 105-second buffered response both passed on loopback. Release build had zero warnings, 714 tests and native builds passed. [ChatClients 0.5.2 published](https://github.com/katasec/forge-mcl/actions/runs/50950853734). |
+| 5 | [Runner #47](https://github.com/katasec/forge-runner/pull/47) `16f79d7` pins ChatClients 0.5.2. Zero warnings and 140 tests passed against both candidate and published packages. |
+| 6 | [Infra #92](https://github.com/katasec/forge-infra/pull/92) `4d9ca8e` passed format and validation. [Apply](https://github.com/katasec/forge-infra/actions/runs/50952809901) changed only Runner to 0.30.3. Revision 62 was healthy and alone before testing. |
+| Checks | All six rows passed simplicity, code style, ownership and security review. Skills used were csharp-expert, microsoft-docs, dotnet-aot-compat, csharp-refactoring, code-testing, code-simplification, code-review-and-quality, security-and-hardening and run. |
+| Offline | All three original expert definitions passed four loopback cases each. Replayed the successful C# table for the completed response. Empty, partial and tool replies with `max_tokens` each raised the truncation error and retained usage without dispatching a tool. These checks exercise reply handling only. |
+| Live C# | [28edd373](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/28edd373-e400-5da0-937b-cf55e35a63fc) on 2026-12-22 returned 27 findings, 10,392 output tokens, `stop`, 92 seconds for the final turn. Successful Read calls covered 29/29 C# files and 34/43 scoped files. Two denials and one failed command. Table in `~/forge-projects/dotnet-deslop/findings/dotnet-deslop/cs-anything/2026-12-22-075139-583/CSharpIdiom.md`. |
+| Blocker | [Ownership add03d6a](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/add03d6a-c86c-5a05-b289-e19591222c05) stopped on low Anthropic API credit after 13 successful Hands requests. No pending conversations from these attempts. Forge debits totalled $5.442490 including $2.605735 for the successful C# test. Forge displayed $11.45 remaining. |
+| Next | Once Anthropic credit is available, run OwnershipReview then CodeStyleReview separately. Use single-step copies of the mission with the original inputs, expert files, skills descriptor and provider settings. Run from the existing project using the installed CLI (tested 0.60.0), default ForgeAPI, Opus 5.5, Luna and `223761a`. Check results and available credit before the full replay. |
+| Done when | Verify defaults, overrides, empty and partial responses, tool suppression and usage in isolation. Then use the installed CLI and default ForgeAPI in the existing project to run each original reviewer separately on the pinned source with Opus and Hands. Require substantive results from each before a full mission replay. Record the earlier 30-minute disconnect separately. |
+
+## Replay setup
+
 | Item | Decision or evidence |
 |---|---|
 | Goal | Reproduce the three manual assignments on cs-anything `223761a`. Require `claude-opus-5-5` and the recorded shell operations before replay. |
@@ -30,7 +54,7 @@ The operator approved [V2.7 with Luna](../design/hands-relevance-evaluation.md) 
 | Installed | [CLI 0.60.0](https://github.com/katasec/forge-mcl/actions/runs/50713612617) passed four native builds. Verified the macOS ARM64 checksum, signature and installed commit `66e6694`. From the existing dotnet-deslop project, `forge validate` reported a valid mission. |
 | Hosted replay | [Run 2a1e87c2](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/2a1e87c2-d5ba-5bf0-9d33-bbce10182102) on 2026-12-21 used installed CLI 0.60.0, Opus 5.5 and V2.7 on Luna. All three reviewers received all 43 scoped files including all 29 C# files, checked against the baseline. Hands completed 175 calls, denied three and left one awaiting the client. |
 | Cache and cost | [Isolated cache checks](../design/anthropic-prompt-cache.md#live-verification) passed before the replay. Its 179 Opus and 177 Luna settlements cost $6.911776. Opus read 17,217,671 cached tokens. All 176 within-reviewer continuations reused the previous cache reads plus writes. |
-| Blockers | The C# and ownership reviews ended with empty messages at events 324 and 616. During style review, the CLI exited 1 after 30 minutes with `ResponseEnded`. Event 900 showed Hands waiting for a client. Event 901 confirmed cancellation. No consolidation or comparable backlog. Investigate the empty output and stream failure separately before another paid comparison. |
+| Earlier replay | See [reviewer output](#reviewer-output) for empty events 324 and 616. The separate 30-minute CLI disconnect (`ResponseEnded`) remains open. Event 900 showed Hands waiting for a client and event 901 confirmed cancellation. No consolidated backlog. |
 | Done when | Normal installed CLI and default ForgeAPI show a successful in-scope read and a blocked out-of-scope request with no execution, billed to the correct models. Replay Phase 1 on the pinned project with the refined prompt and compare with the manual backlog. A positive balance is required. |
 
 ## Hands relevance trial
