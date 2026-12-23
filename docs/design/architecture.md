@@ -199,6 +199,28 @@ Supported providers:
 | `ollama` | `OpenAIClient` | Pointed at local Ollama endpoint (OpenAI-compatible) |
 | `anthropic` | `tryAGI.AnthropicClient` | AOT-safe SDK `IChatClient`, decorated only to map `ResponseFormat` to Anthropic native structured output |
 
+#### Hosted inference for locally executed missions
+
+**Design direction.** [Today’s `forge run`](how-conversations-work.md#selecting-a-model)
+dispatches both CLI and hosted profiles to Forge Runner. The proposed default moves
+mission execution to the local MCL runtime. The client chooses how to call the model
+from the mission’s `forge.toml` profile.
+
+| Stage | How `DirectExpertRunner` gets its `Microsoft.Extensions.AI.IChatClient` |
+|---|---|
+| Local execution first | Wrap the signed-in Claude or Codex CLI. A failed CLI call fails the step. Switching to paid hosted inference requires an explicit profile change. |
+| Hosted inference later | Select an `IChatClient` that sends the expert’s model request through ForgeAPI. The hosted service uses the existing `ChatClients.BuildChatClient` factory for the selected provider and model. Provider credentials and usage settlement stay server-side. |
+
+In both cases the local `PipelineRunner` controls steps, branches, retries and gates.
+It reports the full run event stream through ForgeAPI to Forge Conversations for
+durable history and live viewing in ForgeUI. Hosting the whole mission on Forge Runner
+is a separate option if managed execution becomes necessary.
+
+**Verification when enabled.** Run the same mission with each profile, changing only
+`forge.toml`. Confirm the local runtime advances the steps, both runs show inputs,
+tool activity, results and failures in the same viewer, and only the hosted profile
+incurs Forge model charges. Check that a signed-out CLI stops before any hosted call.
+
 ---
 
 ### 6. CLI — `ForgeMission.Cli/`

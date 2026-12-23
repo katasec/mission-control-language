@@ -8,6 +8,7 @@
 
 | Item | Status / pointer |
 |------|------------------|
+| Hosted inference for local missions | Deferred until needed. Select a hosted `IChatClient` through `forge.toml` while the mission runs locally. See the [extension point and verification](design/architecture.md#hosted-inference-for-locally-executed-missions). |
 | `forge configure` | Offer guided setup like `az configure` that writes the provider, CLI and model into the mission file `forge.toml`. Keep credentials with the provider. See [local CLI execution](phases/local-cli-execution.md). |
 | Runner isolation for code steps | Recorded 2026-10-31; needs its own focused session. A Runner `exec` step inherits the Runner's whole environment (provider API keys from Key Vault) through forge-mcl `ExecExpertRunner.cs:96-123`, can obtain the Runner's managed-identity token (`DefaultAzureCredential`, `SettlementEntryPoint.cs:34`), and shares the container with other users' runs; `Dockerfile.runner` sets no `USER`. Durable admission accepts `exec` from any package (`DurableMissionPackageValidator.cs:156`). Re-checked 2026-11-10: still open. Reference designs (Anthropic, OpenAI, Microsoft) and the reuse candidate (Azure Container Apps dynamic sessions): [Code-execution isolation references](design/code-execution-isolation-references.md). |
 | Registry login checks the token and switches the default | Deferred 2026-10-31. Today `forge registry login <host> --token` only saves the token under the host in `~/.forge/credentials.json`. |
