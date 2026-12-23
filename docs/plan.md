@@ -3,10 +3,11 @@
 > **Active work only.** Deferred candidates and external conditions are in
 > [backlog.md](backlog.md). Finished work is deleted; git history keeps it.
 
-## Now (2026-12-22)
+## Now (2026-12-23)
 
 | | |
 |---|---|
+| [CLI simplification](phases/cli-simplification.md) | Design review for local mission execution with the existing cloud run history. |
 | [Deslop economics](phases/deslop-economics.md) | Address the remaining coverage gaps. Forge with Claude matched 16/21 and Codex 17/21 against a 19/21 target. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
