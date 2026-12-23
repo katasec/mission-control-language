@@ -5,6 +5,8 @@
 
 ## Core rules
 
+- **Before every delegation**, apply [Supervisor model selection](supervisor-model-selection.md) to
+  choose the model and effort for the assignment and record what ran.
 - **Skills are a hard stop.** Every skill is a plain `SKILL.md` for any agent, either in
   [`skills/`](../../skills/) or installed once per machine with:
   ```bash
