@@ -63,6 +63,10 @@ Its replay exposes the system and user messages, the raw model reply, the expert
 the final answer with `Completed`. Compare the retained content. The old queue and Hands entries
 describe the inference handoff being removed.
 
+The starting Azure revisions reported ready through `az containerapp show`: ForgeAPI 0.12.0
+(`0000022`), Conversation Host 0.18.0 (`0000028`), ForgeUI 0.14.0 (`0000036`), and Runner
+0.31.0 (`0000063`).
+
 Preflight on clean source matching remote main passed with zero build warnings and
 `Category!=Integration`: Conversations `fc09812` 386, Platform `21b4e35` 156,
 Client `bcbc865` 182, MCL `7cdfcd4` 751, and ForgeUI `11ed23a` 45.
@@ -71,10 +75,15 @@ Client `bcbc865` 182, MCL `7cdfcd4` 751, and ForgeUI `11ed23a` 45.
 |---|---|
 | 1 | Contracts wire shapes, stable fact IDs and inert history fields verified in forge-conversations `fa079a8`: zero warnings, 420 tests, independent ownership, simplicity and style PASS. Implementer Sol high. Keep ingress registration with its Host handlers. |
 | 2 | Atomic fact receipts verified in forge-conversations `918bc3c`: zero warnings, 423 tests, independent ownership, simplicity and style PASS. Implementer Sol high. |
-| 3 | Conversation Host admits and renews local runs without dispatch, then stages and commits local facts. Before registration, guard Runner progress and blob routes against local conversations at their storage boundary. Verify start retry, cancellation, artifact adoption, and expiry. |
-| 4 | ForgeAPI exposes local history commands on the existing authenticated ingress. Preserve the credit check, named inputs and live event reads. Map a missing append fact discriminator to 400 at the local decode boundary, since the abstract JSON type throws before ingress. |
-| 5 | MCL Core and forge-client wire the shared model call and local pipeline lifecycle. ForgeUI and the CLI project the correlated facts in their existing run displays. Use the [UI design system](../design/ui-design-system.md) for the viewer change. |
-| 6 | Publish dependencies before consumers and deploy Host, API and viewer before the new CLI's live proof. Verify the demo and broader parity before Runner retirement. |
+| 3a | Local admission and lease verified in forge-conversations `6858604`: zero warnings, 432 tests, independent ownership, simplicity and style PASS. Implementer Sol high. |
+| 3b | Local fact staging, commit, replay, and cleanup verified in forge-conversations `e46edbd`: zero warnings, 437 tests using Azurite, independent ownership, simplicity and style PASS. The proof includes hydrated model history, receipt replay after completion, and cleanup without deleting adopted artifacts. |
+| 3c | Guarded ingress and raw chunk transport verified with zero warnings, 447 Azurite-backed tests, independent ownership and simplicity/style PASS. [Conversations PR #42](https://github.com/katasec/forge-conversations/pull/42) merged as `f765f3d`. [Contracts 0.20.0 published](https://github.com/katasec/forge-conversations/actions/runs/51362498300). Host 0.19.0 is in ACR at manifest digest `sha256:8a3cd5d65793cfdba0ed0fc453e0320bd06d96336e7c5c5713dfff316b7b51c9`. Deployment is pending. |
+| 4 | [ForgeAPI PR #30](https://github.com/katasec/forge-platform/pull/30) merged as `56f3bfb` after a zero-warning build, 197 tests and independent ownership and simplicity/style PASS. Only local start adds a credit check. The output header preserves canonical filenames with UTF-8 segment encoding. [Image 0.13.0 published](https://github.com/katasec/forge-platform/actions/runs/51365895013) and verified in ACR. |
+| 5 | [Core PR #143](https://github.com/katasec/forge-mcl/pull/143) merged as `5bd632a` after a zero-warning build, 765 tests, independent ownership and simplicity/style PASS, and four native CI builds. Implementer Astra high. [Core 0.7.0 published](https://github.com/katasec/forge-mcl/actions/runs/51366872326). [Client PR #39](https://github.com/katasec/forge-client/pull/39) merged as `930e3d4` after a zero-warning build, 195 tests, independent ownership and simplicity/style PASS, and CI. [Client 0.28.0 published](https://github.com/katasec/forge-client/actions/runs/51371271441). CLI composition is underway. |
+| 5b | [ForgeUI PR #13](https://github.com/katasec/forge-rooms/pull/13) merged as `5ddbb20` after an audited zero-warning build, 51 tests and independent ownership and simplicity/style PASS. Uses the [UI design system](../design/ui-design-system.md) and existing run inspector. YamlDotNet moved to the [patched 18.1.2](https://github.com/advisories/GHSA-r5w3-c3gf-w53h) to pass restore auditing. [Image 0.15.0 published](https://github.com/katasec/forge-rooms/actions/runs/51367405417). |
+| 5c | [CLI PR #144](https://github.com/katasec/forge-mcl/pull/144) uses Client 0.28.0 through the normal `forge run` command and prints recorded model text in the existing verbose transcript. Commit `1cf3996` passed a zero-warning build, 761 tests and independent ownership and simplicity/style review. Native CI is pending. |
+| 6 | [Proof rollout PR #94](https://github.com/katasec/forge-infra/pull/94) merged at `43b8346` after a plan with three image-only changes. [Terraform apply](https://github.com/katasec/forge-infra/actions/runs/51368481307) passed. Azure reported ForgeAPI 0.13.0 (`0000023`), Host 0.19.0 (`0000029`), and ForgeUI 0.15.0 (`0000037`) ready. Default ForgeAPI returned 200 for health, 401 for unauthenticated local start and 404 for the internal chunk command path. Runner 0.31.0 (`0000063`) was ready. |
+| 7 | The [original hosted demo](https://forge.katasec.com/runs/d1c00330-73e8-4beb-9d4c-efa19d488a22/3910fa01-a807-59b6-a0fb-c5bbb45b845b) replayed on the new signed-in ForgeUI with its input, rendered model messages, raw reply, expert response, final answer and Completed status. New installed CLI proof and broader parity remain ahead of Runner retirement. |
 
 **Done when** the installed Native AOT `forge`, normal project file, signed-in subscription CLI,
 and default ForgeAPI run a mission locally and the full trail is visible live and on replay. Use both
