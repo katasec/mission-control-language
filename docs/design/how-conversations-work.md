@@ -1,7 +1,7 @@
 # How conversations work
 
-The [local pipeline phase](../phases/local-pipeline-execution.md) records deployment evidence.
-The [local run history contract](../phases/local-run-history-contract.md) defines the messages,
+The [default-path verification](default-path-acceptance.md#local-run-verification) records the live evidence.
+The [local run history contract](local-run-history.md) defines the messages,
 receipts, and recovery rules. Paths without a repo prefix are in
 `forge-conversations/src/ForgeMission.ConversationHost/`.
 
@@ -122,7 +122,7 @@ fact are committed with state changes in the same Table transaction. `Conversati
 loads the saved text and reasons on reads. Existing events with historical tool arguments and
 results use the same hydration. Named inputs and produced artifacts keep their binary bytes.
 
-See [staging and commit rules](../phases/local-run-history-contract.md#commit-and-recovery) for
+See [staging and commit rules](local-run-history.md#commit-and-recovery) for
 exact replay, conflicts and cleanup.
 
 ## 3. Live events

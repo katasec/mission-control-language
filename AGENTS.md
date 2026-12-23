@@ -22,7 +22,7 @@ personas, skills and tools. Each component lives in its own repo:
 | Repo | Purpose |
 |---|---|
 | [`forge-mcl`](https://github.com/katasec/forge-mcl) | MCL language, CLI (`forge`), generic execution support |
-| [`forge-runner`](https://github.com/katasec/forge-runner) | Stateless hosted mission execution |
+| [`forge-runner`](https://github.com/katasec/forge-runner) | Source history for the retired hosted mission worker |
 | [`forge-conversations`](https://github.com/katasec/forge-conversations) | Durable conversation admission, state, and dispatch |
 | [`forge-platform`](https://github.com/katasec/forge-platform) | API, accounts, platform keys, billing, ledger |
 | [`forge-rooms`](https://github.com/katasec/forge-rooms) | ForgeUI web app: sign-in, accounts, the run viewer (Phase 78) |
@@ -53,7 +53,7 @@ cleanup. Do not expand the scope to every local repository or infer membership f
 4. Read the spoke doc for the current phase — linked from `docs/plan.md` — for the actual detail:
    design, decisions, task status.
 5. Read [docs/design/how-conversations-work.md](docs/design/how-conversations-work.md) for how
-   conversations, the Conversation Host, the runner and clients fit together;
+   Forge Client, ForgeAPI and the Conversation Host fit together;
    [docs/design/command-bus-architecture.md](docs/design/command-bus-architecture.md) for how commands
    and queries travel; [docs/design/architecture.md](docs/design/architecture.md) for the MCL engine;
    or another `docs/design/*.md` file if the task touches that area.
@@ -264,7 +264,7 @@ Bash-doesn't-inherit-pwsh trap, the pull-through-pwsh recipe) is in
 
 ## Deploying the hosted app (forge-infra)
 
-The hosted app (ForgeUI, ForgeAPI, the runner, the Conversation Host, Billing) reaches Azure only through the **separate repo
+The hosted app (ForgeUI, ForgeAPI, Conversation Host, Billing) reaches Azure only through the **separate repo
 `katasec/forge-infra`** (Terraform in `dev/terraform`, delivered by gitops, checked out at `~/progs/forge-infra`).
 Bicep and the `make <layer>` deploy targets are retired — do not write Bicep or use them.
 

@@ -27,7 +27,7 @@ Clients reach an edge over HTTP; everything behind the edge is decoupled through
 | 3 | Stores and private queues | — | Only their tier-2 owners |
 
 Forge Client executes the mission locally. Its
-[history contract](../phases/local-run-history-contract.md) uses the existing authenticated
+[history contract](local-run-history.md) uses the existing authenticated
 ForgeAPI ingress and reply queues for Conversation Host writes. The cloud event stream is a
 query. Start admission still checks credit. The local run creates no Forge compute settlement.
 
