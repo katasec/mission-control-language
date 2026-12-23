@@ -25,10 +25,9 @@
 - **Microsoft prescribes; we don't invent.** Where .NET provides a facility, use it the way
   Microsoft recommends (`csharp-expert` routes to the specialist, `microsoft-docs` grounds it). Where
   our code already does it, reuse it. New code fills only a gap that neither covers.
-- **Decisions come from the spoke or the operator.** The task's spoke states the decisions. A
-  change that needs a decision the spoke doesn't make **STOPs**, and the reason is recorded verbatim
-  and taken to the operator. Never infer it from git history, deleted documents or a subagent's
-  suggestion.
+- **Collect decisions before implementation.** Follow the [decision review](#decision-review).
+  The operator and active design govern. Never infer consent from silence, git history,
+  deleted documents or an agent's recommendation.
 - **One row, one commit.** Work is a backlog of rows, each describable in one sentence and landable
   in one green commit. Never batch rows; a big multi-issue diff is how slop gets in.
 - **Delete before add.** Remove the dead or duplicated path the change replaces in the same task.
@@ -52,6 +51,31 @@
 Every subagent assignment includes the **full text** of each persona it uses, after its stage tag.
 A link is not enough: rules that live only in a linked file get skipped.
 
+## Decision review
+
+1. **Rehearse the whole change before asking.** Use scratch space outside the product
+   repos. Trace representative inputs through the actual callers, owners and dependencies.
+   Walk through success, failure, cancellation, security, cost, compatibility, tests,
+   release, rollback and default-path verification. Check the plan against the selected
+   skills and independent reviews. Collect questions from every row. Agents report gaps
+   to the supervisor and continue independent analysis.
+2. **Resolve what the evidence answers.** Check the request, active decisions, component
+   READMEs and current code. Keep routine engineering choices with the team. Combine
+   related cases under the decision they illustrate. Separate genuine operator choices
+   from technical blockers and out-of-scope work.
+3. **Present the complete list together.** Give each decision a stable number, a concrete
+   example, the consequence and a recommendation. Discuss items one at a time if helpful,
+   retaining their numbers. Put the answers in the active spoke and recheck affected rows.
+   If nothing needs the operator, record that and proceed without a confirmation round.
+4. **Close the review before product edits.** Require resolved decisions and independent
+   PASS evidence for every planned row. If waiting, state exactly what is blocked and
+   what is complete. Never leave an unattended implementation waiting on a routine choice.
+
+Only genuinely unforeseen evidence may reopen a decision during execution. Stop the
+affected work, record the exact blocker and why the rehearsal missed it, check the rest
+of the plan for consequences, and surface the remaining decisions together. Continue
+independent authorized work where the existing gates permit it.
+
 ## Stage tags
 
 Tag each assignment `[<stage>:<role>:r<N>] <task>`; round 1 may omit `r1`. Stages: `select`,
@@ -66,7 +90,8 @@ Tag each assignment `[<stage>:<role>:r<N>] <task>`; round 1 may omit `r1`. Stage
 | 0. Select | supervisor | — | One task from the spoke, its decisions cited, a one-line `Done when`. |
 | 1. Preflight | supervisor | — | `dotnet build -warnaserror` and `dotnet test --filter "Category!=Integration"` pass in every touched repo. Any failure, flaky test or warning stops the task. Record it in `backlog.md` and report what was found on exit, so a person or a later agent can pick it up. |
 | 2. Discover | lenses, parallel, read-only | `csharp-expert`, `microsoft-docs`; `dotnet-webapi`, `dotnet-aot-compat` or others where the area needs them | A backlog: one row per carve, with exact symbols and files, code to reuse, code to delete, and the Microsoft Learn page for any platform facility. Sequenced foundation-first. |
-| 2a. Pre-implementation review | independent reviewers, read-only | [Selected personas and skills](supervisor-skill-selection.md) | Mandatory before product edits. Record PASS with evidence for each row. Resolve findings and repeat failed checks before handing off. Escalate unresolved design decisions to the operator. |
+| 2a. Pre-implementation review | independent reviewers, read-only | [Selected personas and skills](supervisor-skill-selection.md) | Review the provisional design and every planned row. Report findings and decision gaps together to the supervisor. |
+| 2b. Decision review | supervisor | [Decision review](#decision-review) | Rehearse the full plan, present all open choices together and record answers. Resolve findings and repeat affected reviews until every row passes before product edits. |
 | 3. Carve | implementer | Approved row's implementation skills | Start only after review passes. Limit edits to the row, build with zero warnings and run affected tests. |
 | 4. Verify | supervisor | — | `git status` shows only the carve. Full build `-warnaserror` and test suite with Preflight's filter: no failures. |
 | 5. Check | check, read-only | `simplify`; `code-review`; `security-review` when Hands, credentials, network or execution are touched | PASS: no net complexity, no second path to anything, each behaviour in the component the atlas says owns it, no change outside the row. On FAIL, one correction to the same implementer; a second FAIL goes to the operator. |
@@ -97,7 +122,7 @@ platform facility in Microsoft Learn via `microsoft-docs`.
 Find what must change for {task}: existing code to reuse, code to delete, and where .NET already
 provides the facility. One prescription per row, never "A or B".
 Return ONLY a table: row | symbols (file:lines) | reuse | delete | Learn reference | needs a decision? (none | what)
-Name the skills you actually invoked.
+Report all decision gaps together to the supervisor. Name the skills you actually invoked.
 ```
 
 **Pre-implementation review (mandatory, before Carve)**
@@ -145,7 +170,7 @@ and for FAIL the smallest change that would make it PASS. Name the skills you in
 ## Records
 
 Per task, in the spoke's run folder or the active spoke: the Preflight result, the backlog with rows ticked
-as committed, and one line per row:
+as committed, the numbered decision list with answers or “none required”, and one line per row:
 
 ```text
 Row:      #{n} {row}
