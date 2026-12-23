@@ -7,11 +7,14 @@
 
 - **Before every delegation**, apply [Supervisor model selection](supervisor-model-selection.md) to
   choose the model and effort for the assignment and record what ran.
+- **Before assigning work**, use [Supervisor skill selection](supervisor-skill-selection.md).
+  Record the selected skills and personas for each row and pass their decisions to the implementer.
 - **Skills are a hard stop.** Every skill is a plain `SKILL.md` for any agent, either in
   [`skills/`](../../skills/) or installed once per machine with:
   ```bash
   npx skills add dotnet/skills --global --agent claude-code codex github-copilot --skill '*' -y
   npx skills add microsoft/skills --global --agent claude-code codex github-copilot --skill '*' -y
+  npx skills add katasec/dotnet-skills --global --agent claude-code codex github-copilot --skill '*' -y
   ```
   If one is missing, stop and report the error; never substitute your own judgement, another skill
   or a manual equivalent. Every subagent return names the skills it actually invoked.
@@ -42,7 +45,7 @@
 | Supervisor | this document | Selects the task, builds the backlog, fills prompts from it, verifies, commits, merges, accepts. | Edits product code, decides a design question the spoke leaves open, or accepts a claim without checking it. |
 | Lens | the stage's skills | Discovers, read-only, and returns a table. | Edits. |
 | Implementer | [implementer](../../personas/implementer.md) | Carves one row at a time; the same agent takes the next row of its group. | Commits, widens scope, or settles a decision by inference. |
-| Check | [simplicity](../../personas/simplicity-reviewer.md) + [code style](../../personas/code-style-reviewer.md) + [ownership](../../personas/ownership-reviewer.md) | Reviews the uncommitted diff, read-only: PASS or FAIL with evidence. | Authors or edits. |
+| Check | [simplicity](../../personas/simplicity-reviewer.md) + [code style](../../personas/code-style-reviewer.md) + [ownership](../../personas/ownership-reviewer.md) | Reviews the design and plan before edits and the diff after verification. Returns PASS or FAIL with evidence. | Authors or edits. |
 
 ## Persona rule
 
@@ -52,7 +55,7 @@ A link is not enough: rules that live only in a linked file get skipped.
 ## Stage tags
 
 Tag each assignment `[<stage>:<role>:r<N>] <task>`; round 1 may omit `r1`. Stages: `select`,
-`preflight`, `discover`, `carve`, `verify`, `check`, `commit`, `live`, `close`. Roles: `supervisor`, `lens`,
+`preflight`, `discover`, `review`, `carve`, `verify`, `check`, `commit`, `live`, `close`. Roles: `supervisor`, `lens`,
 `implementer`, `check`. Timing uses the assignment boundaries, per
 [task-timing](../../tools/task-timing/README.md).
 
@@ -63,7 +66,8 @@ Tag each assignment `[<stage>:<role>:r<N>] <task>`; round 1 may omit `r1`. Stage
 | 0. Select | supervisor | — | One task from the spoke, its decisions cited, a one-line `Done when`. |
 | 1. Preflight | supervisor | — | `dotnet build -warnaserror` and `dotnet test --filter "Category!=Integration"` pass in every touched repo. Any failure, flaky test or warning stops the task. Record it in `backlog.md` and report what was found on exit, so a person or a later agent can pick it up. |
 | 2. Discover | lenses, parallel, read-only | `csharp-expert`, `microsoft-docs`; `dotnet-webapi`, `dotnet-aot-compat` or others where the area needs them | A backlog: one row per carve, with exact symbols and files, code to reuse, code to delete, and the Microsoft Learn page for any platform facility. Sequenced foundation-first. |
-| 3. Carve | implementer | `csharp-refactoring` | The row's change only; builds with zero warnings; affected tests pass. Not committed. |
+| 2a. Pre-implementation review | independent reviewers, read-only | [Selected personas and skills](supervisor-skill-selection.md) | Mandatory before product edits. Record PASS with evidence for each row. Resolve findings and repeat failed checks before handing off. Escalate unresolved design decisions to the operator. |
+| 3. Carve | implementer | Approved row's implementation skills | Start only after review passes. Limit edits to the row, build with zero warnings and run affected tests. |
 | 4. Verify | supervisor | — | `git status` shows only the carve. Full build `-warnaserror` and test suite with Preflight's filter: no failures. |
 | 5. Check | check, read-only | `simplify`; `code-review`; `security-review` when Hands, credentials, network or execution are touched | PASS: no net complexity, no second path to anything, each behaviour in the component the atlas says owns it, no change outside the row. On FAIL, one correction to the same implementer; a second FAIL goes to the operator. |
 | 6. Commit | supervisor | — | One row, one commit; the next row starts on a clean tree. |
@@ -96,12 +100,24 @@ Return ONLY a table: row | symbols (file:lines) | reuse | delete | Learn referen
 Name the skills you actually invoked.
 ```
 
+**Pre-implementation review (mandatory, before Carve)**
+```text
+[review:check] {assigned personas, full text}
+Read-only. Requirement: {requirement}. Repos: {repos}. Apply {selected review skills}.
+For ownership, derive the owner from READMEs before opening the proposed design or plan.
+Then review {design and rows}. Check ownership, reuse and deletion, simplicity, code
+structure, Microsoft guidance, failure boundaries and regression proof as assigned.
+Return PASS or FAIL per row with file or documentation evidence, skills invoked and
+the smallest required correction. Flag any unresolved decision.
+```
+
 **Carve (one row):**
 ```text
 [carve:implementer] {persona: implementer, full text}
 Repo: {repo}  Branch: {branch}
 Read and follow: {hub}/docs/design/code-style.md, {hub}/docs/design/engineering-philosophy.md
-Skills: `code-testing` for tests of new behaviour, `csharp-refactoring` for the change.
+Before editing, invoke {approved implementation skills}. Follow {specialist guidance}.
+Pre-implementation PASS: {evidence}. Owner: {owner}. Regression proof: {tests and observations}.
 ROW #{n}: {row}
   Symbols: {symbols}   Reuse: {reuse}   Delete: {delete}   Reference: {reference}
   Next rows (stay out of their lane): {next rows}
@@ -135,6 +151,7 @@ as committed, and one line per row:
 Row:      #{n} {row}
 Commit:   <sha>
 Skills:   <invoked>
+Review:   <pre-implementation verdicts and evidence per row>
 Verify:   build 0 warnings · tests <n passed> · no failures
 Check:    PASS | FAIL → corrected → PASS
 ```
