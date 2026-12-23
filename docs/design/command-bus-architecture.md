@@ -28,8 +28,11 @@ Clients reach an edge over HTTP; everything behind the edge is decoupled through
 | 2 | Billing service | `authbilling_db` (keys, ledger, balances) | Financial listen; answers queries |
 | 3 | Stores and private queues | — | Only their tier-2 owners |
 
-forge-runner is **one container image**: the only place missions execute, for every caller,
-one-shot or durable. It measures usage for every run segment and sends settlement.
+Forge Runner executes the current hosted `forge run` path. It measures usage for each run
+segment and sends settlement. The [local pipeline phase](../phases/local-pipeline-execution.md)
+moves execution to the CLI and retires Runner after live verification. Its
+[history contract](../phases/local-run-history-contract.md) uses the same ingress and reply
+queues for Conversation Host writes. The cloud event stream remains a direct query.
 
 ## Current deviations (known, being removed)
 
