@@ -34,7 +34,6 @@ Container Apps environment (`cae-forge-dev`), one registry
 | Hosted app | Source repo | `images.tf` key | Terraform file | Replicas | Ingress |
 |---|---|---|---|---|---|
 | ForgeUI (`ca-forge-ui-dev`): account page, OIDC sign-in, Blazor Server | forge-rooms `src/ForgeUI` | `ui` | `apps.tf` | 1 | Public, `forge.katasec.com` |
-| forge-runner (`ca-forge-runner-dev`): mission execution, provider keys | forge-runner | `runner` | `apps.tf` | 1–3 (always one, so the queue consumer runs) | Internal |
 | ForgeAPI: platform-key edge for the `forge` CLI | forge-platform `src/ForgeMission.Api` | `api` | `apps.tf` | 0–3 | Public, `api.forge.katasec.com` |
 | Billing service: keys, ledger, balances (`authbilling_db`) | forge-platform `src/ForgeMission.Billing.Service` | `billing` | `billing.tf` | 1–2 | Internal |
 | Conversation Host: conversations (Orleans, Table/Blob) | forge-conversations `src/ForgeMission.ConversationHost` | `conversation_host` | `apps.tf` | 1 | Internal |
@@ -42,8 +41,7 @@ Container Apps environment (`cae-forge-dev`), one registry
 | Terraform file (`dev/terraform`) | Holds |
 |---|---|
 | `data.tf` | Postgres Flexible Server `psql-forge-dev` (`forge_rooms`, `authbilling_db`); connection strings in Key Vault |
-| `data.tf`, `messaging.tf`, `base.tf` | Conversation Storage account (Tables `forgeconversationevents` and `forgeconversationindex`, Blob `forgeconversationartifacts`), the internal Service Bus queues `private-mission-command` / `private-conversation-progress`, and the Host identity |
-| `messaging.tf`, `base.tf`, `billing.tf` | The financial Service Bus queue `private-run-settlement` (runner → Billing) and the Billing, runner and ForgeAPI identities |
+| `data.tf`, `base.tf` | Conversation Storage account (Tables `forgeconversationevents` and `forgeconversationindex`, Blob `forgeconversationartifacts`) and the Host identity |
 | `messaging.tf` | The edge-facing Service Bus queues `conversation-ingress` / `conversation-reply` |
 | `apps.tf` (`migrate`) | Manual migration job definition (never run by an app deploy) |
 
@@ -52,15 +50,13 @@ Container Apps environment (`cae-forge-dev`), one registry
 - **DB migrations are a separate deliberate step**, not coupled to an app deploy: the `migrate` job
   in `apps.tf` is manual-trigger only, and no app rollout runs it. See `forge-infra/README.md`.
 - **One live environment today (dev)**, used solely by Ameer. ForgeAPI scales to zero. ForgeUI
-  keeps one replica for browser session continuity. The runner keeps at least one replica so
-  it can consume the queue.
+  keeps one replica for browser session continuity.
 
 ## Which image for which change
 
 | You changed… | Build the image | Deploy (forge-infra) |
 |---|---|---|
 | forge-rooms `src/ForgeUI` | In forge-rooms: `git tag forge-ui-vX.Y.Z && git push origin forge-ui-vX.Y.Z` (CI) | PR bumping `ui` in `images.tf`, merge |
-| forge-runner | In forge-runner: `git tag forge-runner-vX.Y.Z && git push origin forge-runner-vX.Y.Z` (CI; first CI-built release 0.19.0) | PR bumping `runner` in `images.tf`, merge |
 | forge-platform `src/ForgeMission.Api` (ForgeAPI) | In forge-platform: `git tag forge-api-vX.Y.Z && git push origin forge-api-vX.Y.Z` (CI) | PR bumping `api` in `images.tf`, merge |
 | forge-platform Billing service | In forge-platform: `git tag forge-billing-vX.Y.Z && git push origin forge-billing-vX.Y.Z` (CI) | PR bumping `billing` in `images.tf`, merge |
 | forge-conversations Conversation Host | No image CI: build locally (`--platform linux/amd64`) and push with crane ([gotcha 8](#gotchas)) | PR bumping `conversation_host` in `images.tf`, merge |
@@ -70,8 +66,8 @@ Container Apps environment (`cae-forge-dev`), one registry
 
 ## Verify live
 
-- **Boot log** confirms wiring: ForgeUI logs `runner advertises N mission(s): …`; the runner logs the
-  loaded missions.
+- **Boot and health.** Check the active revision and image on Azure. For ForgeAPI, verify
+  `https://api.forge.katasec.com/health` returns 200. Service logs can help diagnose startup.
   ```bash
   az containerapp logs show -n ca-forge-ui-dev -g rg-forge-dev --tail 50
   ```
@@ -84,8 +80,10 @@ Container Apps environment (`cae-forge-dev`), one registry
   ```bash
   psql "host=psql-forge-dev.postgres.database.azure.com port=5432 dbname=<db> user=forge_admin sslmode=require"
   ```
-- **Smoke test** `https://forge.katasec.com`: sign in, open a room, send a `@guard` or `@assistant`
-  mention, confirm a verified ✓ reply.
+- **Run history smoke test.** Run the installed `forge` from the existing one-expert sample
+  project using default settings. Sign in to ForgeUI and open the new run. Verify the rendered
+  messages, raw model reply, expert result and terminal status, then reload for replay. See
+  [Default-Path Acceptance](default-path-acceptance.md).
 
 ## Local dev environment — shell + provider keys (read this before running anything locally)
 
@@ -94,9 +92,9 @@ Container Apps environment (`cae-forge-dev`), one registry
 > is one trap that will silently waste your time:
 
 **The keys live in pwsh, and an agent's `bash` tool does NOT inherit them.** Most agent harnesses run
-Bash commands in a `bash` shell seeded from the bash profile — which never sees pwsh's exported vars. So
-`echo $XAI_API_KEY` from a Bash tool prints empty, the runner loads **0 missions** ("no API key for
-provider … — skipping"), and a local `@grok`/search run can't work — even though the key is right there.
+Bash commands in a shell seeded from the Bash profile, which never sees pwsh's exported vars.
+The default CLI uses the selected subscription sign-in. The variables below are available for
+provider development and tests that explicitly require them.
 
 Keys present in the pwsh environment:
 
@@ -113,10 +111,6 @@ present; the `2>/dev/null | tail -1` drops the profile's Azure-module warning ba
 
 ```bash
 export XAI_API_KEY="$(pwsh -NoLogo -Command 'Write-Output $env:XAI_API_KEY' 2>/dev/null | tail -1)"
-# then, e.g., boot the runner with a real key so it actually loads the Grok/search mission:
-cd ~/progs/forge-runner
-XAI_API_KEY="$XAI_API_KEY" MissionDir="$(pwd)/missions" \
-  dotnet run --project src/ForgeMission.Runner/ForgeMission.Runner.csproj
 ```
 
 (If you're issuing commands *in* pwsh directly, the vars are just there — `$env:XAI_API_KEY` — no export
@@ -157,8 +151,8 @@ HTTPS (`https://localhost:7177`) — only relevant for the PWA install/login tes
 5. **DB migrations never run automatically.** The `migrate` job is manual-trigger only, separate
    from the apps — an app rollout alone never touches schema. (An earlier coupled version of this
    caused a dev DB wipe in 2026-07-18; see Phase 42.6.)
-6. **Provider keys live on the runner, not the app.** `@claude`/`@grok`/`@openai` bind only when the
-   runner has their key; a mission whose key is empty simply isn't advertised.
+6. **Subscription credentials stay local.** The signed-in Claude or Codex CLI supplies model
+   access. ForgeAPI receives a platform key and conversation history.
 7. **Don't infer Azure permissions from one denied call.** A 403 on one API (e.g. ACA log reads) says
    nothing about a different API (Key Vault, Terraform state, role assignment reads) —
    verify each capability by trying it, not by reasoning from another one's error.

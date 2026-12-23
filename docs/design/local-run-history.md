@@ -1,8 +1,5 @@
 # Local run history contract
 
-**Status: independent source reviews passed.** Scope comes from [local pipeline execution](local-pipeline-execution.md).
-Default-path acceptance for this design edit is N/A.
-
 The client runs the existing pipeline and reports its history. ForgeAPI authenticates the member
 and uses the existing Conversations ingress and reply queues. Conversation Host admits the run,
 assigns event order, commits bodies and events, and serves the canonical view. The same contract
@@ -32,13 +29,14 @@ sequenceDiagram
 
 ## Commands
 
-The names below are proposed Contracts message names. HTTP commands use the existing
-`POST /api/{MessageName}` convention with platform-key authentication. ForgeAPI supplies the
-authenticated member to the ingress bus. Contracts uses strict source-generated JSON with closed
-fact discriminators and the existing body checks. Responses use the existing error envelope.
-Extend the existing [source-generated JSON context](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation).
+ForgeAPI accepts the public routes below through `POST /api/{Name}` with platform-key
+authentication. Command routes forward Contracts messages to ingress with the authenticated
+member. `UploadMissionInput` and `UploadLocalRunOutput` are HTTP adapters that stage raw bytes
+before the Host accepts their content references. Contracts use the shared
+[source-generated JSON context](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation)
+with closed fact discriminators. Responses use the existing error envelope.
 
-| Command | Request | Success response and effect |
+| ForgeAPI route | Request | Success response and effect |
 |---|---|---|
 | `CreateMissionConversation` and `UploadMissionInput` | Existing requests and named input staging. The client uses the same start command ID for each input upload. | Existing responses. Keep the project association, pinned package, and owned input references. |
 | `StartLocalMissionTurn` | Existing `SubmitMissionTurnRequest`. Require exactly one of `Text` and `Inputs` and omit `Workspace`. | HTTP 202 with `StartLocalMissionTurnResponse(ConversationId, TurnId, TurnAttemptId, AcceptedSequence, Status, ExpiresAtUtc)`. Reuse turn and attempt IDs derived from `CommandId`. Commit the user input and `Running` in one transition with the local run marker and expiry. There is no dispatch obligation. |
@@ -50,9 +48,8 @@ Extend the existing [source-generated JSON context](https://learn.microsoft.com/
 Start admission retains the existing positive-credit check, validated launch, and
 named-input adoption. For the first release the Host permits a `NoHands` launch with a pinned
 subscription model or with no reachable LLM step. ForgeAPI applies the current credit check on
-each start submission. A start retry that reaches the Host and matches a persisted receipt returns
-the original local receipt and deadline. Match on command, local start kind, pinned launch, and
-submitted input shape and descriptor. If credit has fallen and a retry returns 402, the client
+each start submission. A start retry that reaches the Host and matches the command, local start kind, pinned launch,
+and submitted input shape and descriptor returns the original local receipt and deadline. If credit has fallen and a retry returns 402, the client
 does not start execution. Any earlier accepted attempt will expire as interrupted. Before
 executing after an ambiguous start reply, the client uses the
 existing snapshot to confirm that the accepted run is still active and the lease is usable. It
@@ -60,9 +57,7 @@ executes the pipeline at most once in the process that submitted it. This contra
 one-turn run in a new conversation. The Host checks exact start receipts first, then rejects a
 different start command ID if that conversation already accepted a local run. Client pins
 `NoHands` even if the project declares folders.
-Pass an empty Core `ChatHistory` as the existing durable executor does on a first turn, preserving
-root prompt binding. Stop accepting old hosted submissions before draining their accepted work.
-A distinct start message rejects old binaries at the cutover.
+The client passes an empty Core `ChatHistory` for a first turn and preserves root prompt binding.
 
 ## Facts and stored events
 
@@ -92,9 +87,8 @@ continuation, actor, credit, usage, or dispatch fields. Capture at the common mo
 boundary with the invoking step correlation, after rendering the current judge instructions and
 before parsing the returned text as expert output. Keep subscription raw JSON text and its
 existing safe failure messages. Terminal control comes from the Host's typed transitions.
-The requested row stays visibly pending until a result arrives or the run ends. Preserve today's
-source order for parallel groups that can invoke a subscription model. The local composition
-uses Core's existing ordered dispatch for those groups with either model implementation.
+The requested row stays visibly pending until a result arrives or the run ends. Preserve
+source order for parallel groups that can invoke a subscription model. The local composition uses Core's ordered dispatch for those groups with the selected model adapter.
 If Core cancels a started parallel sibling and continues the mission, report any pending model
 call as `modelFailed` and close the step with the existing failure projection and a cancellation
 reason. Use the enclosing run's reporting token so the sibling's cancelled token does not suppress
@@ -142,8 +136,7 @@ Token deltas are outside the durable contract, as in today's trace.
   the owning grain.
   Client retains the same binary input bytes that `RunInputs.BuildAsync` uploaded and verifies
   the accepted references when preparing the local workspace. Later steps use the local output
-  registry. ForgeUI continues to read the existing artifact event projection. The current
-  byte read endpoint is Runner-only. Local execution needs no replacement download route.
+  registry. ForgeUI reads the existing artifact event projection.
 - **Interruption.** The Host persists a renewable five-minute deadline at acceptance. The client
   renews once per minute even during a long step or upload. These are internal constants. The
   interval leaves room for several existing 30-second command reply windows. Renewal requires
@@ -160,8 +153,7 @@ Token deltas are outside the durable contract, as in today's trace.
 - **Cancellation and failure.** Ctrl+C cancels local execution first. Give already produced facts
   a bounded chance to flush, then send the existing cancel command with a separate token. If the
   Host remains unavailable, expiry records the interruption. A definitive size failure before
-  staging stops execution and records a bounded `runFailed` reason at the unused ordinal, as
-  Runner does for oversized output today. An ambiguous append is retried identically up to the
+  staging stops execution and records a bounded `runFailed` reason at the unused ordinal. An ambiguous append is retried identically up to the
   expiry confirmed when the first ambiguity occurs. The writer makes at most one retry within
   that deadline. On a definitive rejection other than a pre-staging size failure, or when the
   retry cannot confirm the receipt, stop local execution and renewals. Report the recording
@@ -178,25 +170,14 @@ are Type 1 write contracts through the existing tier boundary. They require no n
 datastore, queue or grant. Server persistence and validation are independent of the local
 or future cloud model adapter.
 
-## Reuse and verification
+## Owners and verification
 
-| Owner | Code to reuse | Required observation |
+| Owner | Code | Required observation |
 |---|---|---|
-| Conversations Contracts and Host | `ConversationContractsJsonContext`, `DecideMissionConversationTurnAsync`, `ResolveMissionTurnReceiptAsync`, `CommitTransitionAsync`, existing body intake, content storage, cancel and SSE | Admit with no `DispatchOwed`. Replay identical start, append, output, and terminal writes. Reject changed duplicates, missing prior ordinals and cross-member staging. Test restart, expiry, and terminal races. |
+| Conversations Contracts and Host | `ConversationContractsJsonContext`, `DecideLocalMissionTurnAsync`, `ResolveLocalMissionTurnReceiptAsync`, `CommitTransitionAsync`, existing body intake, content storage, cancel and SSE | Commit admission and the local lease together. Replay identical start, append, output, and terminal writes. Reject changed duplicates, missing prior ordinals and cross-member staging. Test restart, expiry, and terminal races. |
 | ForgeAPI | `ConversationEndpoints.MapBodyCommand`, `UploadMissionInputAsync`, existing auth, body staging helpers and credit check | Use the normal ingress and reply queues with member auth and 402 behavior. Verify output bounds and rejection without storage or worker authority at the edge. |
 | forge-client and Core | `ProjectConversation`, `PipelineRunOptions.OnTrace`, existing CLI adapter and output collection | Report rendered prompts, raw replies including rejected judge replies, step results and artifacts. Preserve cancellation. A retry after a lost committed reply does not invoke the model again. |
 | ForgeUI and CLI | `RunTimelineState`, `RunTranscript`, current stream and artifact event projection | The supervisor uses the installed Native AOT `forge`, normal project, `forge login`, signed-in Claude and Codex, and the default `https://api.forge.katasec.com`. Compare live viewer, replay and terminal for the existing subscription demo. Exercise named and binary input, output reuse, cancellation, failure and interruption. Confirm zero Runner dispatch and settlement. |
 
-Update the governing default-path record with the local execution and zero settlement expectation
-at cutover. The phase's cutover and default-path gates still apply.
-
-## Review record
-
-| Assignment | Requested model and effort | Result |
-|---|---|---|
-| Ownership | Astra medium | PASS after verifying credit-gated start retries and expiry. |
-| Simplicity | Sol high | PASS after verifying one-turn admission and closure of cancelled siblings. |
-| Security architecture | Astra high | PASS on source review after checking bounded retries, member ownership, staging and terminal recovery. The supplemental `references/security-checklist.md` linked by the security skill is absent, so checklist sign-off remains unverified. |
-
-Effective review model and effort were not reported. This was a design review. Product verification
-remains part of implementation acceptance.
+See [Default-Path Acceptance](default-path-acceptance.md) for the installed CLI and live
+history verification.

@@ -33,9 +33,9 @@ concrete placements still in force.
 - **ForgeAPI and ForgeUI are separate tier-1 services.** ForgeAPI is the stateless,
   platform-key-authenticated edge for machine clients (`forge`); ForgeUI is the browser surface with
   OIDC-cookie auth. They scale, deploy and fail independently.
-- **The runner stays internal: no public ingress, no datastore credentials.** It executes mission
-  code (`kind: exec`), so it is the highest-value compromise target and must never hold a route to
-  the ledger. Its only secrets are the provider keys it uses.
+- **Mission execution runs on the caller's machine.** The CLI uses the local subscription
+  session for model calls and sends run facts through the platform-key authenticated edge.
+  It holds no conversation datastore or broker credentials.
 - **ForgeAPI stays Native AOT-clean** (`CreateSlimBuilder`, JSON source generation, raw Npgsql
   rather than EF Core).
 
@@ -62,7 +62,7 @@ right on a boundary queue keeps the tier-1 invariant's intent.
 | Ingress | 2 boundary | User-originated commands arriving via the API | Send only | Owner: listen only |
 | Reply | 2 boundary | Synchronous results back to the edge | Listen only, own sessions | Owner: send only |
 | Internal work | 3 | Service-to-service work | None | Producer send; consumer listen |
-| Financial | 3, restricted | Money and ledger | None, ever | forge-runner send; Billing listen |
+| Financial | 3, restricted | Money and ledger | None, ever | Named Tier-2 producer send; Billing listen when used |
 
 Enforcement:
 
@@ -131,9 +131,8 @@ an exception record.
 
 ## Current conversation application implication
 
-The durable conversation store is a distinct Tier-3 bounded context. Its state-owning Conversation
-service belongs in Tier 2 and is internal-only; a Tier-1 edge routes requests to it without
-holding conversation Table/Blob permissions. A separate mission Worker remains Tier 2 and reports
-progress through the Conversation service's internal contract or durable message, rather than
-mutating the conversation store directly. The exact Worker-to-service transport is Type 2, but the
-ownership boundary is Type 1.
+Conversation Host is the Tier-2 owner of the Tier-3 conversation store. A Tier-1 edge routes
+writes through the Conversation Host ingress queue and reads through the owning service.
+Forge Client reports local run progress over the authenticated ForgeAPI contract and never
+accesses the conversation store directly. Billing remains the separate owner of keys, credit
+and ledger history.

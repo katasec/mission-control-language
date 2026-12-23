@@ -28,7 +28,6 @@ Source text  (.mcl file)
 - **Parse errors** and **resolution errors** are distinct — wrong message in the wrong phase is confusing to diagnose.
 - `forge validate` can parse and check syntax without pulling experts from cache.
 - The parser is pure — no DI, no file system, fully unit-testable with strings alone.
-- `forge run --verbose` reports resolution source (local vs cache) because resolution is a named phase with its own output.
 
 ### ExpertRef — unresolved at parse time
 
@@ -126,7 +125,8 @@ record ExpertDefinition(string Name, string Input, string Output, string SystemP
 
 ### 3. Pipeline Runner — `ForgeMission.Core/Runtime/`
 
-Orchestration loop. Walks the pipeline in order, calls `IExpertRunner` for each step, passes the output of step N as input to step N+1, writes each step's output to `runs/<mission-name>/NN-<ExpertName>.md`.
+`PipelineRunner` calls `IExpertRunner` for each step and passes step outputs downstream.
+Forge Client consumes its trace and commits the events to Conversation Host for `forge run`.
 
 ```csharp
 interface IExpertRunner
@@ -147,7 +147,7 @@ class PipelineRunner
 
     Task<MissionResult> RunAsync(Program ast, Dictionary<string, ExpertDefinition> experts,
                                  PipelineRunOptions options, CancellationToken ct = default);
-    // Resumes a root-scoped tool pause (durable hands; used by runner 0.19.0):
+    // Resumes a root-scoped tool pause:
     Task<MissionResult> ResumeAsync(Program ast, Dictionary<string, ExpertDefinition> experts,
                                     PipelineResumeRequest request, PipelineRunOptions observers,
                                     CancellationToken ct = default);
@@ -165,7 +165,8 @@ model shape mismatch (this bit the compliance-audit mission twice during manual 
 
 ### 4. Direct IChatClient Adapter — `ForgeMission.Core/Adapters/DirectExpertRunner.cs`
 
-The single place provider interaction exists in the codebase. Implements `IExpertRunner`. Builds a `[System, User]` message list, calls `IChatClient.GetResponseAsync()` (or `GetStreamingResponseAsync()` for streaming), deserialises the JSON response into `StepEnvelope`.
+The single place provider interaction exists in the codebase. Implements `IExpertRunner`. Builds a `[System, User]` message list, calls `IChatClient.GetResponseAsync()` (or `GetStreamingResponseAsync()` for streaming), returns a `StepEnvelope`. The recorded subscription path keeps the ordinary reply as text and
+applies the existing judge verdict handling.
 
 Post-processes the response based on expert role:
 - `role: judge` — response passes through unmodified; `status: fail` stops the pipeline.
@@ -201,20 +202,18 @@ Supported providers:
 
 #### Hosted inference for locally executed missions
 
-**Design direction.** [Today’s `forge run`](how-conversations-work.md#selecting-a-model)
-dispatches both CLI and hosted profiles to Forge Runner. The proposed default moves
-mission execution to the local MCL runtime. The client chooses how to call the model
-from the mission’s `forge.toml` profile.
+[`forge run`](how-conversations-work.md#selecting-a-model) executes the mission through
+Core’s `PipelineRunner` on the initiating machine. The mission’s `forge.toml` profile
+selects the subscription CLI model. A future hosted provider can use the same model interface.
 
 | Stage | How `DirectExpertRunner` gets its `Microsoft.Extensions.AI.IChatClient` |
 |---|---|
-| Local execution first | Wrap the signed-in Claude or Codex CLI. A failed CLI call fails the step. Switching to paid hosted inference requires an explicit profile change. |
+| Subscription CLI today | Wrap the signed-in Claude or Codex CLI. A failed CLI call fails the step. |
 | Hosted inference later | Select an `IChatClient` that sends the expert’s model request through ForgeAPI. The hosted service uses the existing `ChatClients.BuildChatClient` factory for the selected provider and model. Provider credentials and usage settlement stay server-side. |
 
 In both cases the local `PipelineRunner` controls steps, branches, retries and gates.
 It reports the full run event stream through ForgeAPI to Forge Conversations for
-durable history and live viewing in ForgeUI. Hosting the whole mission on Forge Runner
-is a separate option if managed execution becomes necessary.
+durable history and live viewing in ForgeUI.
 
 **Verification when enabled.** Run the same mission with each profile, changing only
 `forge.toml`. Confirm the local runtime advances the steps, both runs show inputs,
@@ -225,15 +224,15 @@ incurs Forge model charges. Check that a signed-out CLI stops before any hosted 
 
 ### 6. CLI — `ForgeMission.Cli/`
 
-Thin entry point. Reads `forge.toml` (via `ForgeTomlReader`), builds the runner dictionary (via
-`ForgeMission.ChatClients`), wires up `PipelineRunner`, and delegates to Core. No business logic.
+The `forge run` entry point packages the mission and delegates to Forge Client. The client
+uses the selected model adapter, Core’s pipeline and the Conversation Host history contract.
 
 **Commands:**
 
 | Command | Description |
 |---------|-------------|
 | `forge init` | Resolve expert sources from `forge.toml`, populate `~/.forge/experts/`, write `mcl.lock` |
-| `forge run` | Run a mission in the cloud as a new durable conversation; needs `forge.project.json` (see [How conversations work](how-conversations-work.md#forge-run-decisions)) |
+| `forge run` | Run a mission locally and create a durable cloud conversation; needs `forge.project.json` (see [How conversations work](how-conversations-work.md#forge-run-decisions)) |
 | `forge project create` | Write `forge.project.json` in the current folder |
 | `forge validate` | Parse and validate — all experts exist and pipeline is well-formed |
 | `forge list experts` | List available experts |
@@ -266,26 +265,25 @@ any MCP client (Claude Desktop, Claude Code) can call it. This repo dogfoods it:
 
 ---
 
-## Dependency flow
+## `forge run` dependency flow
 
 ```
-CLI
- ├→ ForgeTomlReader            (reads forge.toml — providers + expert sources)
- ├→ ForgeMission.ChatClients   (builds IExpertRunner per profile)
- └→ Pipeline Runner
-      ├→ Parser                (produces AST)
-      ├→ Expert Loader         (resolves markdown → ExpertDefinition)
-      └→ IExpertRunner  ×N    (one per forge.toml [providers.*] profile)
-           └→ DirectExpertRunner → IChatClient → LLM
+forge run
+ ├→ Parse, resolve experts and prepare the mission package
+ └→ Forge Client
+      ├→ Core PipelineRunner → existing expert runners
+      │    └→ DirectExpertRunner → IChatClient → selected subscription CLI
+      └→ ForgeAPI → Conversation Host → durable history
 ```
 
-Strictly one direction. Nothing flows upward. Provider-specific packages (OpenAI, Anthropic) live
-exclusively in `ForgeMission.ChatClients` — Core knows only `IChatClient`.
+Core knows the `IChatClient` abstraction. The selected subscription adapter belongs to Forge
+Client, which also reports the pipeline trace and final outcome through the history contract.
 
 ## Project references
 
 ```
 ForgeMission.Cli
+  ├→ Katasec.Forge.Client
   ├→ ForgeMission.Core
   └→ ForgeMission.ChatClients
 
@@ -298,15 +296,8 @@ ForgeMission.Core
   └→ Microsoft.Extensions.AI          (IChatClient abstraction only)
 ```
 
-## Output structure
+## Run output
 
-```
-runs/
-  <mission-name>/
-    01-<ExpertName>.md
-    02-<ExpertName>.md
-    ...
-    final.md
-```
-
-Each step output is written before the next step begins, so a partial run is always inspectable.
+The CLI prints the final answer to stdout and diagnostics and the conversation ID to stderr.
+Step outputs, model requests and replies, artifacts and status are saved in the conversation.
+ForgeUI shows the committed history during a run and when the user reopens it.
