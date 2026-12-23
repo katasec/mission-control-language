@@ -15,7 +15,6 @@ Clients reach an edge over HTTP; everything behind the edge is decoupled through
 | Command (changes state) | Edge or service publishes to the owner's queue. The owner validates and applies it. |
 | Synchronous command result | Service Bus request/reply: the sender awaits the owner's reply on a reply queue (session per request). Existing response DTOs are returned unchanged. |
 | Query (reads state) | Direct request/response to the owning service's read endpoint — the CQRS read side. A read has no side effect worth decoupling, and a waiting user needs an answer. Includes run history, event streams, balances, platform-key resolution. |
-| Settlement | Financial queue from forge-runner to Billing. |
 
 ## Components and tiers
 
@@ -23,16 +22,14 @@ Clients reach an edge over HTTP; everything behind the edge is decoupled through
 |---|---|---|---|
 | 1 — edge | ForgeAPI | Nothing | Auth; ingress send; reply listen; queries to tier-2 owners |
 | 1 — edge | ForgeUI | Nothing (target; see deviations) | Same pattern |
-| 2 | Conversation Host | Conversations: Azure Table + Blob | Ingress listen, reply send, internal work queues |
-| 2 | forge-runner | Nothing durable | Internal work queues; financial send |
-| 2 | Billing service | `authbilling_db` (keys, ledger, balances) | Financial listen; answers queries |
+| 2 | Conversation Host | Conversations: Azure Table + Blob | Ingress listen, reply send |
+| 2 | Billing service | `authbilling_db` (keys, ledger, balances) | Answers key and balance queries |
 | 3 | Stores and private queues | — | Only their tier-2 owners |
 
-Forge Runner executes the current hosted `forge run` path. It measures usage for each run
-segment and sends settlement. The [local pipeline phase](../phases/local-pipeline-execution.md)
-moves execution to the CLI and retires Runner after live verification. Its
-[history contract](../phases/local-run-history-contract.md) uses the same ingress and reply
-queues for Conversation Host writes. The cloud event stream remains a direct query.
+Forge Client executes the mission locally. Its
+[history contract](../phases/local-run-history-contract.md) uses the existing authenticated
+ForgeAPI ingress and reply queues for Conversation Host writes. The cloud event stream is a
+query. Start admission still checks credit. The local run creates no Forge compute settlement.
 
 ## Current deviations (known, being removed)
 
