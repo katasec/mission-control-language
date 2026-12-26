@@ -75,7 +75,7 @@ The cross-context package shape is the Type-1 decision. Keeping the multi-profil
 
 ## Implementation checkpoint
 
-Local branch `adeen/multiple-subscription-profiles` in each owning checkout. No open design decisions. Report the local result before opening PRs.
+Local branch `adeen/multiple-subscription-profiles` in each owning checkout. The local result was reported before the operator authorized the PRs and hosted rollout.
 
 | Gate | Status |
 |---|---|
@@ -92,3 +92,11 @@ Local branch `adeen/multiple-subscription-profiles` in each owning checkout. No 
 | ForgeAPI typed forwarding | `400c433` in forge-platform. Build 0 warnings, 169 tests passed with local Contracts. Sol medium test implementation and Astra high independent check. Authenticated create and snapshot both preserved the v2 entries. The preview Contracts enumeration omits three retired route cases from the older API test matrix. |
 | ForgeUI run reader | `4e1546f` in forge-rooms. Build 0 warnings, 52 tests passed with local Contracts. Sol high implementation and Astra high independent check. Format 2 preserved authored order and each step's model request and reply. |
 | Forge Client routing | `28c57e8` in forge-client. Build 0 warnings, 140 tests passed with local Core and Contracts. Sol high implementation and Astra high independent check applied the Core row skills. Controlled executables verified distinct model and effort arguments, preflight before create, terminal provider failure, and stable routing on an authored retry. The CLI solution also built and passed 789 tests with the staged Client. |
+
+## Rollout checkpoint
+
+| Gate | Status |
+|---|---|
+| Core package | [Core PR](https://github.com/katasec/forge-mcl/pull/149) prepares 0.10.0. Managed, Linux and Windows jobs passed. The exact macOS ARM64 PR snapshot packaged locally. GitHub's first hosted macOS attempt ended before a runner picked it up, and the [retry](https://github.com/katasec/forge-mcl/actions/runs/51954950788/attempts/2) is pending. After the PR checks pass, the Core merge uses a one-commit workflow skip marker and dispatches the existing package workflow. That defers the automatic CLI release to its later pin adoption. |
+| Hosted readers | [API PR](https://github.com/katasec/forge-platform/pull/33) and [viewer PR](https://github.com/katasec/forge-rooms/pull/14) are drafts awaiting the published Contracts 0.21.0 package. Host 340, Platform 169 and Rooms 52 tests passed with staged compatible packages. Roll out the Host first, then the API and viewer. |
+| CLI release | Client 0.31.0 metadata is prepared and all 140 staged Client tests passed. The CLI release awaits hosted readiness. |
