@@ -46,8 +46,9 @@ with closed fact discriminators. Responses use the existing error envelope.
 | `CancelMissionTurn` | Existing `ConversationId, TurnId, TurnAttemptId, CommandId`. | Existing reply. A committed cancellation records `Interrupted` with the existing operator cancellation reason. If the turn is already terminal, return its stored status. |
 
 Start admission retains the existing positive-credit check, validated launch, and
-named-input adoption. For the first release the Host permits a `NoHands` launch with a pinned
-subscription model or with no reachable LLM step. ForgeAPI applies the current credit check on
+named-input adoption. The Host requires `NoHands` and a pinned subscription CLI selection for
+each reachable LLM profile. A run with no reachable LLM step needs no provider selection.
+ForgeAPI applies the current credit check on
 each start submission. A start retry that reaches the Host and matches the command, local start kind, pinned launch,
 and submitted input shape and descriptor returns the original local receipt and deadline. If credit has fallen and a retry returns 402, the client
 does not start execution. Any earlier accepted attempt will expire as interrupted. Before
@@ -58,6 +59,14 @@ one-turn run in a new conversation. The Host checks exact start receipts first, 
 different start command ID if that conversation already accepted a local run. Client pins
 `NoHands` even if the project declares folders.
 The client passes an empty Core `ChatHistory` for a first turn and preserves root prompt binding.
+
+An LLM step selects its `using` profile or `default`. Core writes package format 1 for zero or
+one reachable profile and preserves its existing hash. Format 2 carries two or more
+`providerSelections`. Each entry binds the exact reachable name to a CLI provider and model.
+Hashing and launch comparison use ordinal name order. Forge Client preflights all reachable
+profiles before creating the conversation and uses the same pinned model on retries. Credentials
+and optional `effort` stay local. ForgeAPI forwards the typed launch, and the Host and viewer read
+both formats for existing history.
 
 ## Facts and stored events
 
