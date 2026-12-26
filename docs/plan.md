@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| [Subscription effort](phases/subscription-effort.md) | Verified locally with signed-in Codex and Claude Code. Awaiting the operator's decision on release. |
+| [Subscription effort](phases/subscription-effort.md) | Core and Client are published. The CLI release is in progress. |
 | [Deslop economics](phases/deslop-economics.md) | Address the remaining coverage gaps. Forge with Claude matched 16/21 and Codex 17/21 against a 19/21 target. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
