@@ -70,6 +70,14 @@ Credentials and optional free-text `effort` stay local. ForgeAPI forwards the ty
 the Host and viewer read both formats for existing history. Once format 2 has been admitted, keep
 compatible readers deployed for retained history and in-flight step facts.
 
+For signed-in Codex, Forge Client accepts the last completed agent message after successful
+built-in resource discovery. Only `codex.list_mcp_resources` and
+`codex.list_mcp_resource_templates` with empty arguments qualify. Match starts and completions
+by item ID and tool, including overlapping calls. Clear earlier progress at each discovery event.
+Require a later answer, all calls closed and a completed turn. Other tools, failed discovery
+and incomplete streams produce the existing client inference error. The Host receives only
+the resulting model outcome through the usual history path.
+
 ## Facts and stored events
 
 The Host derives the fact ID from `(run ID, ordinal)` using a distinct deterministic ID tag.
