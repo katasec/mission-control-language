@@ -196,7 +196,7 @@ supported configuration.
 
 Claude Code and Codex profiles can set `effort` to a quoted string. Forge forwards the value
 to the signed-in CLI, which owns accepted levels and defaults. The launcher omits the effort
-argument when the profile leaves it unset. The cloud launch record still identifies the
+argument when the profile leaves it unset. The cloud launch record identifies the
 provider and model.
 
 The model is passed as an `IChatClient` to Core's `DirectExpertRunner`. A future cloud model
