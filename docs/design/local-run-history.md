@@ -46,8 +46,11 @@ with closed fact discriminators. Responses use the existing error envelope.
 | `CancelMissionTurn` | Existing `ConversationId, TurnId, TurnAttemptId, CommandId`. | Existing reply. A committed cancellation records `Interrupted` with the existing operator cancellation reason. If the turn is already terminal, return its stored status. |
 
 Start admission retains the existing positive-credit check, validated launch, and
-named-input adoption. The Host requires `NoHands` and a pinned subscription CLI selection for
-each reachable LLM profile. A run with no reachable LLM step needs no provider selection.
+named-input adoption. Under the [local Hands design](../phases/local-hands-read.md), the Host
+accepts `NoHands` or `ProjectWorkspace` with a pinned subscription CLI selection for every
+reachable LLM profile. A run with no reachable LLM step requires `NoHands` and no selection.
+Local turns reject terminal access and workspace uploads. Deploy this admission change before
+shipping clients that emit `ProjectWorkspace`. Forge 0.72.1 always sends `NoHands`.
 ForgeAPI applies the current credit check on
 each start submission. A start retry that reaches the Host and matches the command, local start kind, pinned launch,
 and submitted input shape and descriptor returns the original local receipt and deadline. If credit has fallen and a retry returns 402, the client
@@ -56,9 +59,17 @@ executing after an ambiguous start reply, the client uses the
 existing snapshot to confirm that the accepted run is still active and the lease is usable. It
 executes the pipeline at most once in the process that submitted it. This contract covers the CLI's
 one-turn run in a new conversation. The Host checks exact start receipts first, then rejects a
-different start command ID if that conversation already accepted a local run. Client pins
-`NoHands` even if the project declares folders.
+different start command ID if that conversation already accepted a local run.
 The client passes an empty Core `ChatHistory` for a first turn and preserves root prompt binding.
+
+The client selects `ProjectWorkspace` when the mission can reach an LLM agent and the chosen
+project declares at least one folder. Otherwise it selects `NoHands`. For local turns,
+`ProjectWorkspace` permits agents to request read-only access through the client. The Host
+has no file authority. Projects checks identity and ordered folder declarations at admission
+and before each read. Hands pins the folders for the turn, checks policy and rejects links,
+out-of-scope paths, writes and shell requests. A relative path starts at the first folder.
+The provider controls inference and sign-in. Both subscription adapters use the same typed
+file dispatcher and keep native tools disabled. Authored `exec` steps run separately.
 
 An LLM step selects its `using` profile or `default`. Core writes package format 1 for zero or
 one reachable profile and preserves its singleton `selection` shape and existing hash. Format 2
@@ -104,8 +115,12 @@ where its event shapes remain in use.
 Model request and result events are inert history. Their wire shapes have no Hands request,
 continuation, actor, credit, usage, or dispatch fields. Capture at the common model call
 boundary with the invoking step correlation, after rendering the current judge instructions and
-before parsing the returned text as expert output. Keep subscription raw JSON text and its
-existing safe failure messages. Terminal control comes from the Host's typed transitions.
+before parsing the returned text as expert output. An agent can make several inference calls
+to read files within that one recorded step. Only its outer prompt and final answer or safe
+failure are recorded. The selected provider receives the read results. Intermediate exchanges,
+the Hands audit and structured read payloads stay out of hosted history. The prompt or final
+answer can itself quote a path or file contents. Terminal control comes from the Host's typed
+transitions.
 The requested row stays visibly pending until a result arrives or the run ends. Preserve
 source order for parallel groups that can invoke a subscription model. The local composition uses Core's ordered dispatch for those groups with the selected model adapter.
 If Core cancels a started parallel sibling and continues the mission, report any pending model

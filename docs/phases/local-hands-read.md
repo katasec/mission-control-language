@@ -1,6 +1,8 @@
 # Local Hands reads
 
-**Technical plan approved.** This replaces the MCP relay proposed in c6729e6. The operator confirmed that Hands requests do not require a server. Keep the current Codex and Claude isolation settings. The Claude safe-mode exception is withdrawn. No open operator decision.
+**Local Codex verified.** The mission owner independently confirmed the integrated check. The native CLI also passed. Live Claude verification is blocked by the signed-in account's usage limit. No release or deployment has taken place. This replaces the MCP relay proposed in c6729e6. Keep both CLIs isolated. No MCP server or Claude safe-mode exception.
+
+**Next** Run the single expert with Claude when subscription capacity returns. Keep release work separate. Publish Core from 3463a38 first, then Hands and Client. Roll out the compatible Host before the CLI. Confirm the installed release against the default endpoint before closure.
 
 ## Authority
 
@@ -39,12 +41,21 @@ The supervisor runs the build and tests before an independent diff review. Each 
 |---|---|---|---|
 | 1 | forge-mcl 3463a38 | Zero warnings, 798 tests passed. Core 0.11.0 package verifier and publish workflow lint passed. | Pass |
 | 2 | forge-client 7b75e6a | Zero warnings, 171 macOS ARM64 tests and 20 runtime tests each on Linux x64 and ARM64 passed. Hands 0.7.0 package verifier and workflow lint passed. Hard-link regression returned sibling content before the fix and DENIED afterward. Windows runtime checks remain open. | Corrected, passed |
+| 3 | forge-client f6eba39 | Zero warnings, 205 macOS tests and 80 Linux ARM64 subscription tests passed. Both adapters exercised with controlled transcripts. Plain replies never dispatch. Malformed sign-in output remains separate from structured response failures. | Corrected, passed |
+| 4 | forge-client 6838cf9 | Zero warnings, 217 macOS tests and 112 Linux ARM64 tests passed. Tests include a changed declaration between reads, parallel agents, executable replacement and private error handling. | Pass |
+| 5 | forge-conversations c4be9b8 | Zero warnings, 346 tests passed. Admission rejects terminal access, missing pins and workspace uploads. Both formats retain replay behavior. The checked Host assembly matched the local CLI run. | Pass |
+| 6 | forge-client 2334458 | Zero warnings, 217 tests passed, Client 0.32.0 package and workflow lint passed. Local feed only. | Pass |
+| 7 | forge-mcl 282492a | Zero warnings, 800 tests passed. Ordinary and verbose CLI tests reproduced the incorrect error prefix before the fix. Native macOS ARM64 publish and identity checks passed with the verified local Client and Hands packages. | Pass |
+| 8 | Pending | Local checks used a loopback test edge. The installed CLI remains 0.72.1. | Deployment and default-path verification open |
 
 ## Verification
 
 | Check | Observation |
 |---|---|
+| Native CLI | Local Host c4be9b8, conversation 4c15f666-cfbe-59e8-bfbc-87160700af81. Native macOS ARM64 0.72.1-dev.6+282492ab0725d2f71e47ff688976591d0a2607ad, SHA256 940BA7A06226CA60C2BA361CEFECADD51B97148119C518ACD596CC3B7110D7BA. Unchanged CheckRead and request with only the existing project selector, real Codex, exact disk line 89, explicit B. DENIED, exit 0. Only the conversation ID on stderr. Five accepted Host facts. Manifest and eight fixture files unchanged. See native.out, native.err and native.host.log. |
 | Installed baseline | Forge 0.72.1 through a loopback test edge and local Host returned TOOL_UNAVAILABLE twice in isolated conversation 763f0473-c7ec-57dd-a08c-0f2a96fe5e01. |
+| Mission owner | Independently confirmed the integrated result, all hashes and the five facts. Separate CodeStyleReview conversation 0a308333-f309-5324-9275-fce91ab345f6 received 17 successful reads and 4 denials. Line citation accuracy is tracked in the backlog. |
+| Local CLI and Host | Conversation 77e5fbd2-d036-5ca3-ba13-17d11370b533. Managed CLI 3463a38 with Client 6838cf9 and Hands 0.7.0. Run with installed .NET 10 after default shell resolved .NET 11. Actual Codex and unchanged CheckRead, local Orleans Host and Azurite, loopback test edge replacing ForgeAPI and its authentication and queues. ProjectWorkspace admitted, read OK then DENIED, disk line 89 matched including indentation, B. DENIED only, exit 0. Five accepted facts with one outer request and one result. Manifest and eight fixture files unchanged. Preview printed both statuses as errors on stderr. See integrated.err, integrated.out and integrated.host.log in the local scratch directory. |
 | Adapter | Existing CheckRead package and original request, Codex gpt-6.3-astra medium, recorded pipeline with a directly supplied read-only session. Both requested paths matched the two Hands audit records. The declared file returned exact line 89 including indentation. The existing sibling returned only DENIED. One model request and success. Project manifest and all eight fixture files unchanged. Local adapter1.err and adapter1.out, Application SHA256 00B1C6B0F89F5A4AF9C6B10F2CCD63F3C3A9915380F5ECEDE42A9B4F2518D890. This check bypassed CLI and Host. |
 | Preflight | Release warning-as-error builds clean. Client 628cc79 passed 158, MCL 828a9e8 passed 789, Host d31e8b7 passed 340 non-integration tests after starting the existing forge-validation Docker profile for Azurite. |
 | Discovery | Sol medium lenses, requested settings with effective overrides unknown. csharp-expert, microsoft-docs, dotnet-aot-compat, code-testing and security-and-hardening. Use [source-generated JSON](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation) and [AOT native interop](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke-source-generation). The generic function middleware would need to convert every CLI response and tool result to and from an extra chat protocol. Reuse typed capability dispatch directly. |
