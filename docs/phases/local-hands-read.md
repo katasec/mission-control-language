@@ -31,10 +31,21 @@
 | 7 | forge-mcl pins Client 0.32.0 in CLI after Core release. ForgeDurableRun reports path-free, content-free allowed or denied reads only on verbose stderr without error prefix. | Candidate package restore, Native AOT, stdout unchanged. Use local candidate packages for pre-release checks. |
 | 8 | Before shipping the emitting CLI, deploy compatible merged Host image through forge-infra dev/terraform/images.tf. | Verify digest, Host-only Terraform plan and successful apply. Keep compatible Host on rollback. Revert the emitting CLI first. |
 
+## Local verification
+
+The supervisor runs the build and tests before an independent diff review. Each row below passed design review in round 5. The implementer used csharp-expert, microsoft-docs, dotnet-aot-compat, code-testing and security-and-hardening. Package workflow changes also used authoring-github-workflows. Review used the simplicity, style and ownership personas with code-simplification, code-review-and-quality and security-and-hardening.
+
+| Row | Commit | Release build and evidence | Independent review |
+|---|---|---|---|
+| 1 | forge-mcl 3463a38 | Zero warnings, 798 tests passed. Core 0.11.0 package verifier and publish workflow lint passed. | Pass |
+| 2 | forge-client 7b75e6a | Zero warnings, 171 macOS ARM64 tests and 20 runtime tests each on Linux x64 and ARM64 passed. Hands 0.7.0 package verifier and workflow lint passed. Hard-link regression returned sibling content before the fix and DENIED afterward. Windows runtime checks remain open. | Corrected, passed |
+
 ## Verification
 
 | Check | Observation |
 |---|---|
+| Installed baseline | Forge 0.72.1 through a loopback test edge and local Host returned TOOL_UNAVAILABLE twice in isolated conversation 763f0473-c7ec-57dd-a08c-0f2a96fe5e01. |
+| Adapter | Existing CheckRead package and original request, Codex gpt-6.3-astra medium, recorded pipeline with a directly supplied read-only session. Both requested paths matched the two Hands audit records. The declared file returned exact line 89 including indentation. The existing sibling returned only DENIED. One model request and success. Project manifest and all eight fixture files unchanged. Local adapter1.err and adapter1.out, Application SHA256 00B1C6B0F89F5A4AF9C6B10F2CCD63F3C3A9915380F5ECEDE42A9B4F2518D890. This check bypassed CLI and Host. |
 | Preflight | Release warning-as-error builds clean. Client 628cc79 passed 158, MCL 828a9e8 passed 789, Host d31e8b7 passed 340 non-integration tests after starting the existing forge-validation Docker profile for Azurite. |
 | Discovery | Sol medium lenses, requested settings with effective overrides unknown. csharp-expert, microsoft-docs, dotnet-aot-compat, code-testing and security-and-hardening. Use [source-generated JSON](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation) and [AOT native interop](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke-source-generation). The generic function middleware would need to convert every CLI response and tool result to and from an extra chat protocol. Reuse typed capability dispatch directly. |
 | Rehearsal | No MCP. Codex 0.174.0 Astra medium returned both requested paths from the unchanged CheckRead fixture as structured reads. Core and Bob returned exact Record.cs line 89 and denied the existing sibling. A second inference returned the exact line and B. DENIED. Claude 2.1.337 exposed only StructuredOutput and zero servers under safe mode, but its quota blocked the model call. Scratch checks bypassed forge run. |
