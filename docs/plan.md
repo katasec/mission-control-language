@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| [Local Hands reads](phases/local-hands-read.md) | Technical review passed. Resolve Claude isolation before implementation. |
+| [Local Hands reads](phases/local-hands-read.md) | Verify isolated, read-only agent calls through Hands with both subscription CLIs. |
 | [Deslop economics](phases/deslop-economics.md) | Address the remaining coverage gaps. Forge with Claude matched 16/21 and Codex 17/21 against a 19/21 target. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
