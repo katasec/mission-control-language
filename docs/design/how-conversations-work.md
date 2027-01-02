@@ -10,7 +10,7 @@ receipts, and recovery rules. Paths without a repo prefix are in
 | Decision | Rule |
 |---|---|
 | Project file | Every run needs `forge.project.json` (or `--project <file>`); without one, `forge run` stops with a clear message. `forge project create` writes it. There is no mission version pinning and no `<Mission>@1` declaration. |
-| Execution | Forge Client opens the project and starts one new conversation per launch. It runs the mission locally through Core's `PipelineRunner` under `NoHands`, using the selected signed-in subscription CLI for reachable LLM steps. |
+| Execution | Forge Client opens the project and starts one new conversation per launch. It runs the mission locally through Core's `PipelineRunner`, using the selected signed-in subscription CLI for reachable LLM steps and the project's folders for agent reads. |
 | Complete turn | Forge Client records rendered model requests, raw replies, expert steps, artifacts, errors and the final outcome. `forge run` prints the final answer to stdout, and prints diagnostics, the conversation ID and optional verbose history to stderr. |
 | Code steps | A mission can mix `exec`, `onnx` and other expert steps with `llm` steps. Local `exec` inherits the user's authority, with package assets, verified inputs and accepted outputs staged for the mission. |
 | State ownership | Conversation Host owns the durable event log, mission content, input and output bytes, and live replay. Forge Client owns the local execution and its workspace. |
@@ -205,8 +205,13 @@ implements the subscription CLI provider.
 
 ## 5. Hands
 
-Normal local launches are pinned to `NoHands`, including projects that declare workspace
-folders. Mission `exec` steps still run with the initiating user's authority within the
+When the project declares folders and the mission can reach an LLM agent, Forge Client
+pins `ProjectWorkspace`. Other local launches retain `NoHands`. Only agents receive
+read-only access. The client checks each read against the selected project. Codex and
+Claude use the same dispatcher without an MCP server. See [local run history](local-run-history.md)
+for what reaches the provider and the Host.
+
+Mission `exec` steps still run with the initiating user's authority within the
 mission's trust model. The viewer still renders Hands requests and results in existing
 hosted history. See the [historical Hands design](https://github.com/katasec/mission-control-language/blob/0268886ca0e128ed6541d7a160d32b513863f30f/docs/design/how-conversations-work.md#5-hands)
 for the old hosted handoff.
