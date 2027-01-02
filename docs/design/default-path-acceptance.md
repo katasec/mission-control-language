@@ -129,6 +129,22 @@ the explicitly published `v0.71.0` tag and its merged source commit.
 | Folder | Current directory when omitted; an explicit folder must already exist. |
 | Result | Writes one `forge.project.json` with a stable GUID and `folders: ["."]`; nothing hosted is created. |
 
+### VS Code Go to Definition
+
+The installed MCL extension resolves expert steps relative to the open local `.mcl` file.
+An existing `experts/<Name>/expert.md` takes precedence over the adjacent `mcl.lock` entry.
+The recorded path can be relative, absolute or under `~/`. Navigation never pulls an expert.
+An inaccessible local file, unresolved name or mission reference returns no definition.
+
+On 2 January 2027, [forge-mcl #164](https://github.com/katasec/forge-mcl/pull/164)
+was tested as a locally installed 0.2.0 VSIX in VS Code 1.151.1 on macOS ARM64 with
+the normal profile. F12 on `CSharpIdiom` and Cmd-click on `LoadSkills` in
+`deslop-summary` opened each expert’s Markdown at line 1. F12 on `output(DotnetDeslop)`
+returned no definition. F12 in `rogue-ai-demo/hello.mcl` opened `PrintHello` without a lock.
+Cmd-click in `build-operator-oci` opened `KubernetesArchitect` from the existing
+`~/.forge` cache. Windows and Linux gestures were not exercised. Separately, 48 controlled
+checks passed with a simulated editor API, including malformed locks and access denials.
+
 ## Changing a default
 
 Before a task changes a supported path—or introduces a new one—the active spoke must add or revise
