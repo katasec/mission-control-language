@@ -58,6 +58,24 @@ only on the trusted main run. See the [CLI release scripts](https://github.com/k
 
 #### Local run verification
 
+**Local graph validation, 2 January 2027.** The checksum-verified macOS ARM64
+[CLI v0.84.0](https://github.com/katasec/forge-mcl/releases/tag/v0.84.0) at `8d932c3`
+used Client 0.35.0, Core 0.14.0 and unchanged Contracts 0.22.0. The existing
+`dotnet-deslop` project used its current-directory project file and signed-in Codex
+profiles through `https://api.forge.katasec.com` without overrides.
+[Host 0.24.0](https://github.com/katasec/forge-infra/actions/runs/53302768358)
+served 100% of traffic on healthy revision 0000035.
+
+The [0.82.0 compatibility run](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/3e38e291-7c33-5b84-9462-fad219dd58ea)
+and v0.84.0 [OCI 0.2.0](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/6d374294-77c3-5057-a8bf-f179f8ce9685)
+and [folder](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/e552f568-a159-5054-8718-cbd59d3c4935)
+runs of `deslop-summary` on `dotnet-bad-app` at `1aacebf` exited 0. Stored histories
+matched on package hash, all seven step labels and 26 ordered event kinds including four
+model pairs. The old definition retained one mission entry (2,402 bytes). Both new
+definitions had empty `missions` arrays (2,258 bytes). All reports passed offline layout
+and scoring checks. Both new reports scored 64/90 against 65/90 on the saved 0.1.1
+baseline, with Simplicity down one point. Local Azurite tests covered retries and replay.
+
 **Mission folder and compact history, 2 January 2027.** The checksum-verified macOS ARM64
 [CLI v0.82.0](https://github.com/katasec/forge-mcl/releases/tag/v0.82.0) at `a54a86d` ran
 with Client 0.34.0, Core 0.13.0 and Conversations.Contracts 0.22.0. The existing
