@@ -32,7 +32,12 @@ Codex finished all seven steps. The saved OCI `0.1.1` and new reports scored 65/
 same three actions and passed offline browser, score and evidence-link checks. Evidence lives in
 the dotnet-deslop project's `deslop-summary/verification/folder-local-pipeline-20270102-142114-474`.
 
+**OCI 0.2.0 published.** `ghcr.io/katasec/forge-mission-deslop-summary:0.2.0` was published from
+forge-mcl `3852cd4` at `sha256:01a4eb8a95db7530813493cefee06cee4e7a6b1dae3a10ff5efadd6dc8b61b7a`.
+A fresh Forge pull matched all 25 source files byte for byte and produced the same package hash
+as the local folder with Client 0.33.0.
+
 **Default-path acceptance** is open. Two native CLI attempts reached the default ForgeAPI and
 received `The Conversation service did not answer` before inference. The report comparison used
 the existing local execution pipeline with hosted admission and history bypassed. When admission
-is available, use the released CLI to compare the local mission and a newly published OCI tag.
+is available, use the released CLI with Client 0.33.0 to compare the local mission and OCI 0.2.0.

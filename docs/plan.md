@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| [Mission folders](phases/deslop-summary-folder.md) | Merged and verified locally. Default-path acceptance is pending. |
+| [Mission folders](phases/deslop-summary-folder.md) | OCI 0.2.0 published and verified. Default-path acceptance is pending. |
 | [Deslop economics](phases/deslop-economics.md) | Address the remaining coverage gaps. Forge with Claude matched 16/21 and Codex 17/21 against a 19/21 target. |
 | [Deslop replay](phases/deslop-replay.md) | Opus comparison paused for Anthropic credit. |
 | [Mission recovery](phases/failed-mission-recovery.md) | Resume a failed mission after a provider error without repeating completed Hands work. |
