@@ -15,3 +15,15 @@ Contracts 0.22.0, API, UI, command sizes, storage and identities stay unchanged.
 Done when installed forge runs deslop-summary from folder and OCI 0.2.0 in dotnet-deslop on dotnet-bad-app 1aacebf through the normal API and Host. Inspect stored definitions, facts, reports and replay.
 
 Supervisor applies designer, security and engineering rules. Discovery uses Sol medium. Independent combined security, ownership, simplicity and style checks use Astra high. H, K and C use Astra high for the cross-service contract. D and L use Sol high. Apply csharp-expert, microsoft-docs, csharp-refactoring, code-testing and dotnet-aot-compat where applicable, and the three repository Check skills. Supervisor runs all gates.
+
+## Verification
+
+Requested models follow the table above. Effective model settings were not separately reported. Discovery (Sol medium) and the independent design Check (Astra high) passed before implementation. The capability advisor reviewed all 15 lenses for the design and H, K and C diffs. The supervisor ran Release with warnings as errors and non-integration tests locally before edits (324 Host, 226 Client, 810 MCL) and after each change.
+
+| Assignment | Verification |
+|---|---|
+| H · Astra high + independent Astra high | 325 passed, Linux amd64 image built, [Host #47](https://github.com/katasec/forge-conversations/pull/47) merged. |
+| K · Astra high + independent Astra high | 810 passed, Core 0.14.0 package verified and [published](https://github.com/katasec/forge-mcl/actions/runs/53302675003). |
+| C · Astra high + independent Astra high | 226 passed with local and published Core, package verified. Matched all history fields except the generated version ID and the removed graph. [Client #47](https://github.com/katasec/forge-client/pull/47) merged. |
+| D · Sol high + independent Astra high | Format and validate passed. Host-only plan, [apply](https://github.com/katasec/forge-infra/actions/runs/53302768358) succeeded, healthy revision 0000035 served 100%. [CLI 0.82.0](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/3e38e291-7c33-5b84-9462-fad219dd58ea) completed with 26 events and a populated v1 array. |
+| L · Sol high + independent Astra high | 810 passed using local packages, native CLI packaged and validated the mission. Published client verification and live runs pending. |
