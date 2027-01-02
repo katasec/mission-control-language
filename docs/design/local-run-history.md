@@ -49,18 +49,18 @@ with closed fact discriminators. Responses use the existing error envelope.
 
 Core validates the executable package on the client. The client derives one
 `LocalRunHistoryDefinition` with the package hash, version identity, MCL source, root,
-input names, direct step relationships, expert labels and bindings, workspace profile and
-provider selections. Assets and expert bodies stay local. The Host checks the declaration
-once at create. It cannot attest to what ran on the client.
+input names, reachable expert labels and bindings, workspace profile and provider selections.
+Assets and expert bodies stay local. Only Core validates the mission graph. New clients send
+an empty `Missions` array. The Host retains older v1 arrays for exact retries and replay.
 
 The existing conversation state holds the definition. The project directory indexes IDs.
 Lists take the root name and current status from snapshots. A snapshot exposes `History`
 for new runs or `PinnedLaunch` for saved runs. Only new definitions admit fresh starts.
 The client checks the returned definition against its local copy before execution.
 
-Start admission retains the positive-credit check and named-input adoption. The Host
-accepts `NoHands` or `ProjectWorkspace` with a pinned subscription CLI selection for every
-reachable LLM profile. A run with no reachable LLM step requires `NoHands` and no selection.
+Start admission retains the positive-credit check and named-input adoption. Core binds each
+reachable LLM profile to a subscription CLI. The Host checks the workspace mode and the
+format of submitted provider selections.
 Local turns reject terminal access and workspace uploads. Keep support for both profiles
 while clients emit `ProjectWorkspace` or retained conversations contain it.
 ForgeAPI applies the current credit check on
@@ -129,7 +129,7 @@ where its event shapes remain in use.
 
 | Discriminator | Fields | Host projection and validation |
 |---|---|---|
-| `stepStarted` | `MissionPath: string[], ExpertName: string, StepKey: string, Attempt: int` | `ParticipantStarted` with the existing expert label and step correlation. Check each direct edge from the declared root and resolve the declared expert kind. |
+| `stepStarted` | `MissionPath: string[], ExpertName: string, StepKey: string, Attempt: int` | `ParticipantStarted` with the existing expert label and step correlation. Check location syntax and look up the expert kind for model and artifact events. |
 | `modelRequested` | `StepOrdinal: int, Messages: [{ Role: user \| assistant \| system, Text: string }]` | `ModelRequested`, text body containing the ordered rendered messages as JSON. The referenced step must be an open LLM step and have no model request yet. |
 | `modelSucceeded` or `modelFailed` | `StepOrdinal: int, Text: string` | `ModelResult`, with a success or failure outcome. Record the raw returned text on success or the existing safe model failure message on failure. Require an open request for this step. A raw reply remains in history even when a judge later rejects it. |
 | `stepSucceeded` or `stepFailed` | `StepOrdinal: int, Text: string` | `ParticipantMessage` or step `Error` with existing attempt and label. A successful LLM step needs a successful model result. Failed steps may have failed before invocation. If they issued a request, record its result before closing the step. A failed step alone does not end a mission with loops. |
