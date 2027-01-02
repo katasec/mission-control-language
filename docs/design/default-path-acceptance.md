@@ -58,6 +58,34 @@ only on the trusted main run. See the [CLI release scripts](https://github.com/k
 
 #### Local run verification
 
+**Mission folder and compact history, 2 January 2027.** The checksum-verified macOS ARM64
+[CLI v0.82.0](https://github.com/katasec/forge-mcl/releases/tag/v0.82.0) at `a54a86d` ran
+with Client 0.34.0, Core 0.13.0 and Conversations.Contracts 0.22.0. The existing
+`dotnet-deslop` project used its current-directory project file, the normal signed-in
+Codex profiles and `https://api.forge.katasec.com` without overrides.
+[Host 0.23.0](https://github.com/katasec/forge-infra/actions/runs/53297449100) and
+[API and UI 0.17.0](https://github.com/katasec/forge-infra/actions/runs/53297793066)
+were healthy and serving 100% of traffic. The API health check returned HTTP 200.
+
+Both `forge run` commands used the same detached `dotnet-bad-app` checkout at `1aacebf`.
+The [mission folder](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/2684a54b-c4cf-54a2-a9ae-6ff4f8546396)
+and [OCI 0.2.0](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/f5831244-eb2d-5f0d-8d71-c67a11f8cfcf)
+exited 0 with the same package hash, seven steps, four model request/result pairs and
+26 events ending in Completed. Each directory row held keys and Azure metadata only.
+Each definition measured 2,402 UTF-8 bytes and each start receipt measured 569 bytes.
+Both reports passed offline checks at 320, 393 and 1440 pixels with JavaScript on and off.
+The saved 0.1.1 report scored 65/90, OCI scored 64 and the folder scored 63. The same
+changes were recommended. OCI separated two edits to `WantsExpress`. The three reviewer
+requests matched across selectors after normalizing build times.
+[Local test and review evidence](https://github.com/katasec/mission-control-language/blob/46c6c148b59c9442a90a48da91910397b00f6f8f/docs/phases/deslop-summary-folder.md#verification)
+records controlled checks separately.
+
+In signed-in Safari the [project list](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8)
+showed both new runs as Completed, newest first. Opening each replayed all seven steps,
+the final HTML at event 25 and Completed at 26. The [original 0.1.1 run](https://forge.katasec.com/runs/76c6e608-9a35-42c4-8cfd-caeea85c3812/1fde2059-d0e6-5a55-a2ab-21c9ca93916c)
+and a [December 28 run](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/e8347afc-53a6-559a-9118-4cd627570475)
+also replayed through event 26.
+
 | Check | Observation |
 |---|---|
 | Scoped local Hands | [Forge 0.77.0](https://github.com/katasec/forge-mcl/releases/tag/v0.77.0) on macOS ARM64 with Core 0.11.0, Hands 0.7.0, Client 0.32.0 and [Host 0.22.0](https://github.com/katasec/forge-infra/actions/runs/53267136014) revision 0000033. Using the default ForgeAPI and existing dotnet-deslop project, [Codex](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/abb8e691-d429-547d-a2f5-1cab8cc9e52b) and [Claude](https://forge.katasec.com/runs/569d0a9c-d995-4174-9f92-d064fccf7da8/f96cc9eb-b902-5374-83d9-10c980fb7dc6) each returned line 89 of `Record.cs` exactly, including indentation. Both logged `Hands Read OK` then `Hands Read DENIED` for the undeclared sibling and exited 0. |

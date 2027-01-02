@@ -12,7 +12,8 @@ sequenceDiagram
     participant A as ForgeAPI
     participant H as Conversation Host
     participant V as Run viewer
-    C->>A: Create conversation, stage named inputs, start local turn
+    C->>C: Validate the executable package and derive its history definition
+    C->>A: Create with definition, stage named inputs, start local turn
     A->>H: Authenticated commands on existing ingress
     H-->>C: Accepted turn and run IDs via reply and API
     C->>C: Run existing PipelineRunner and IChatClient
@@ -38,21 +39,32 @@ with closed fact discriminators. Responses use the existing error envelope.
 
 | ForgeAPI route | Request | Success response and effect |
 |---|---|---|
-| `CreateMissionConversation` and `UploadMissionInput` | Existing requests and named input staging. The client uses the same start command ID for each input upload. | Existing responses. Keep the project association, pinned package, and owned input references. |
+| `CreateMissionConversation` | `ProjectId, CommandId, History` and optional `ProjectName`. Both API and Host enforce the 192 KiB UTF-8 create limit. | `ConversationId, AcceptedSequence`. A repeat create must match the project and immutable history definition. |
+| `UploadMissionInput` | Stage each binary input with the same command ID as start. | An owned input reference for the named input map. |
 | `StartLocalMissionTurn` | Existing `SubmitMissionTurnRequest`. Require exactly one of `Text` and `Inputs` and omit `Workspace`. | HTTP 202 with `StartLocalMissionTurnResponse(ConversationId, TurnId, TurnAttemptId, AcceptedSequence, Status, ExpiresAtUtc)`. Reuse turn and attempt IDs derived from `CommandId`. Commit the user input and `Running` in one transition with the local run marker and expiry. There is no dispatch obligation. |
 | `AppendLocalRunFact` | `ConversationId, RunId, Ordinal, Fact`. `RunId` is the accepted `TurnAttemptId`. `Ordinal` is a positive 32-bit integer starting at 1 and counts facts in producer order. The table below defines `Fact`. | HTTP 200 with `LocalRunFactReceipt(RunId, Ordinal, AcceptedSequence, Status)`. `AcceptedSequence` is the last event in this transition and `Status` is the status at that point. |
 | `UploadLocalRunOutput` | Raw bytes and ordinary content type, following `UploadMissionInput`. Headers `X-Forge-Conversation-Id`, `X-Forge-Run-Id`, `X-Forge-Fact-Ordinal`, `X-Forge-Step-Ordinal`, `X-Forge-Relative-Path` identify the artifact. The client percent-encodes each UTF-8 path segment and keeps the literal slash separators. ForgeAPI decodes once and requires a canonical round trip before it derives the existing output identity from the decoded path. | HTTP 200 with the same receipt as append. API derives length and digest and stages the bytes. The Host validates and adopts them and commits the `Artifact` event at that ordinal. |
 | `RenewLocalRun` | `ConversationId, RunId, RenewalNumber`. The first renewal is 1. | HTTP 200 with `LocalRunLease(RunId, RenewalNumber, ExpiresAtUtc)`. Commits the Host's deadline update without adding a history event. |
 | `CancelMissionTurn` | Existing `ConversationId, TurnId, TurnAttemptId, CommandId`. | Existing reply. A committed cancellation records `Interrupted` with the existing operator cancellation reason. If the turn is already terminal, return its stored status. |
 
-Start admission retains the existing positive-credit check, validated launch, and
-named-input adoption. The Host
+Core validates the executable package on the client. The client derives one
+`LocalRunHistoryDefinition` with the package hash, version identity, MCL source, root,
+input names, direct step relationships, expert labels and bindings, workspace profile and
+provider selections. Assets and expert bodies stay local. The Host checks the declaration
+once at create. It cannot attest to what ran on the client.
+
+The existing conversation state holds the definition. The project directory indexes IDs.
+Lists take the root name and current status from snapshots. A snapshot exposes `History`
+for new runs or `PinnedLaunch` for saved runs. Only new definitions admit fresh starts.
+The client checks the returned definition against its local copy before execution.
+
+Start admission retains the positive-credit check and named-input adoption. The Host
 accepts `NoHands` or `ProjectWorkspace` with a pinned subscription CLI selection for every
 reachable LLM profile. A run with no reachable LLM step requires `NoHands` and no selection.
 Local turns reject terminal access and workspace uploads. Keep support for both profiles
 while clients emit `ProjectWorkspace` or retained conversations contain it.
 ForgeAPI applies the current credit check on
-each start submission. A start retry that reaches the Host and matches the command, local start kind, pinned launch,
+each start submission. A start retry that reaches the Host and matches the command, local start kind, conversation,
 and submitted input shape and descriptor returns the original local receipt and deadline. If credit has fallen and a retry returns 402, the client
 does not start execution. Any earlier accepted attempt will expire as interrupted. Before
 executing after an ambiguous start reply, the client uses the
@@ -87,11 +99,11 @@ An LLM step selects its `using` profile or `default`. Core writes package format
 one reachable profile and preserves its singleton `selection` shape and existing hash. Format 2
 uses `providerSelections` and omits `selection`. Its entries bind exactly the names reached by
 Core's traversal, including potential branches, to CLI providers and models. Names are unique and
-case-sensitive. Hashing and launch comparison use ordinal name order. Forge Client preflights all
+case-sensitive. Hashing and history comparison use ordinal name order. Forge Client preflights all
 reachable profiles before creating the conversation and uses the same pinned model on retries.
-Credentials and optional free-text `effort` stay local. ForgeAPI forwards the typed launch, and
-the Host and viewer read both formats for existing history. Once format 2 has been admitted, keep
-compatible readers deployed for retained history and in-flight step facts.
+Credentials and optional free-text `effort` stay local. The client reports the same named
+provider list for either package format. The Host and viewer retain readers for both
+historical package formats.
 
 For signed-in Codex, Forge Client accepts the last completed agent message after successful
 built-in resource discovery. Only `codex.list_mcp_resources` and
@@ -117,7 +129,7 @@ where its event shapes remain in use.
 
 | Discriminator | Fields | Host projection and validation |
 |---|---|---|
-| `stepStarted` | `MissionPath: string[], ExpertName: string, StepKey: string, Attempt: int` | `ParticipantStarted` with the existing expert label and step correlation. Resolve the expert kind from the validated launch. |
+| `stepStarted` | `MissionPath: string[], ExpertName: string, StepKey: string, Attempt: int` | `ParticipantStarted` with the existing expert label and step correlation. Check each direct edge from the declared root and resolve the declared expert kind. |
 | `modelRequested` | `StepOrdinal: int, Messages: [{ Role: user \| assistant \| system, Text: string }]` | `ModelRequested`, text body containing the ordered rendered messages as JSON. The referenced step must be an open LLM step and have no model request yet. |
 | `modelSucceeded` or `modelFailed` | `StepOrdinal: int, Text: string` | `ModelResult`, with a success or failure outcome. Record the raw returned text on success or the existing safe model failure message on failure. Require an open request for this step. A raw reply remains in history even when a judge later rejects it. |
 | `stepSucceeded` or `stepFailed` | `StepOrdinal: int, Text: string` | `ParticipantMessage` or step `Error` with existing attempt and label. A successful LLM step needs a successful model result. Failed steps may have failed before invocation. If they issued a request, record its result before closing the step. A failed step alone does not end a mission with loops. |
