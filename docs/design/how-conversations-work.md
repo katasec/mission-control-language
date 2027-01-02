@@ -62,6 +62,23 @@ See [command-bus architecture](command-bus-architecture.md) and the Host README 
 
 ## 2. Storage
 
+For local runs, the executable package stays on the computer that runs it. The Host
+stores a [history definition](local-run-history.md#commands) once. The project directory
+uses the conversation ID as its run key. It holds no copy of the definition or status.
+The run list reads the latest snapshot for each indexed conversation.
+
+```mermaid
+flowchart LR
+  Folder[Mission folder or extracted OCI] --> Client[Forge Client and Core]
+  Client -->|Definition once, inputs, events and outputs| API[ForgeAPI]
+  API -->|Authenticated commands| Host[Conversation Host]
+  Host -->|Conversation ID| Directory[Project directory]
+  Host -->|Definition and run state| State[Conversation state]
+  Host -->|Ordered events and receipts| Events[Conversation history]
+  Host -->|Content| Bodies[Blob storage]
+  Host -->|Snapshots and events| Viewer[Run viewer]
+```
+
 ### One commit = one entity-group transaction
 
 ```mermaid

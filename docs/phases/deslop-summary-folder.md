@@ -100,18 +100,6 @@ history boundary, serialization invariants, replay and default-path evidence.
 | Discovery | Sol medium | Core name policy, typed source-generated JSON, strict reads, named-input and retry coverage. |
 | Design review | Astra high, combined security, ownership, simplicity and style | PASS for rows 1–8 after clarification of DTOs, admission, UI consumers and drain. |
 | AI ergonomics | Astra high, Advise on Capability Refactor | One producer, one admission owner, RunViewer grouping. |
-| Directory and receipts | Astra high, cross-service identity and retry semantics | `83e1481` passed 347 tests including mixed directory records and receipt replay. |
-| Core input and model checks | Sol high | `a737684` and `d334352` passed 810 tests, package checks and macOS Native AOT validation of deslop-summary. |
-| Directory and Core checks | Astra high, combined security, ownership, simplicity and style | PASS after Core policy reuse. Advisor approved the shared predicates. |
-| History admission | Astra high, cross-service contracts and trust boundary | 324 tests passed. The advisor approved the shared canonical comparison after review. |
-| History admission check | Astra high, combined review | PASS after simplifying traversal. [Host PR 46](https://github.com/katasec/forge-conversations/pull/46) and image 0.23.0 in ACR. |
-| Client projection and check | Astra high, cross-service contract and combined review | `ab3931d` passed 226 tests. Both selectors produced the same hash, 2,546-byte request and 136-byte wrapped reply. Host admission accepted both. |
-| API and check | Astra high, public input boundary and combined review | `063174d` passed 178 tests including chunked, exact and expanded size limits. |
-| Client simplification | Astra high, cross-service projection | `e1ffb59` removed the redundant lookup. All 226 tests passed with released dependencies. |
-| Viewer | Sol high | `63eda58` passed 62 tests after reproducing and correcting four display parser failures. |
-| CLI | Sol high | `6caccc0` passed 810 tests with published dependencies and 37 script checks. Native macOS validation passed on the isolated rerun. |
-| Infrastructure | Sol high | `57f557b` and `90c9417` passed fmt and validate. Plans changed only the intended image tags. |
-| Client, viewer, CLI and infrastructure checks | Astra high, combined review including security | PASS after viewer correction. The advisor reviewed all 15 lenses and approved the final changes. |
 
 The first exploratory pass used inherited models before the explicit selection request. The
 selected discovery and review agents repeated it. Selected skills include csharp-expert,
@@ -119,6 +107,25 @@ microsoft-docs, csharp-refactoring, dotnet-aot-compat, dotnet-webapi, test-gap-a
 code-testing and the local simplification, quality, security and live skills as applicable.
 
 ### Verification
+
+All rows passed design review before their edits. Local builds had zero warnings.
+The full test counts below exclude live integration tests.
+
+| Row | Commits | Assignment and independent check | Local evidence |
+|---|---|---|---|
+| 1 | `83e1481` | Astra high for identity and receipts, combined check passed | 347 tests |
+| 2 and 2c | `a737684`, `d334352` | Sol high, combined check passed after input policy reuse | 810 tests, native package |
+| 3 | `66b886e` | Astra high for trusted admission, corrected nesting and passed | 324 tests, Contracts 0.22.0 audited |
+| 4 and 4b | `ab3931d`, `e1ffb59` | Astra high for execution authority, combined check passed | 226 tests, Client 0.34.0 audited |
+| 5 | `063174d` | Astra high for public ingress, combined check passed | 178 tests with published dependencies |
+| 6 | `63eda58` | Sol high, corrected parser exception handling and passed | 62 tests with published dependencies |
+| 7 | `6caccc0` | Sol high, combined check passed | 810 tests, 37 script checks, macOS Native AOT |
+| 8 | `57f557b`, `90c9417` | Sol high, combined checks passed | fmt, validate, reviewed plans, successful applies |
+
+The combined reviews used Astra high for security, ownership, simplicity and style. The
+advisor checked all 15 lenses. Existing type boundaries and serialization tests cover
+the demonstrated risks without a custom analyzer. The published CLI is
+`0.82.0+a54a86d6afdc63ef918717173c4f12cc0f0b5ba9`.
 
 Use local feeds before publishing. Exercise CLI defaults without overrides in the existing
 dotnet-deslop project against dotnet-bad-app at 1aacebf. Compare folder and OCI 0.2.0 with saved
