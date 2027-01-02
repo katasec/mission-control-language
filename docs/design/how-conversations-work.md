@@ -46,11 +46,12 @@ See [command-bus architecture](command-bus-architecture.md) and the Host README 
 
 ## 1. A turn's life
 
-1. **Prepare.** `forge run` packages the mission, opens the selected project and creates a new
-   conversation. Binary named inputs are staged first with the same command ID as the start
+1. **Prepare.** `forge run` validates the mission locally, opens the selected project and creates a new
+   conversation with a [history definition](local-run-history.md#commands). Assets and expert bodies
+   stay on the client. Binary named inputs are staged with the same command ID as the start
    request. Named text is included with the request.
 2. **Admit.** ForgeAPI checks credit and sends `StartLocalMissionTurn` through ingress. The Host
-   validates the pinned launch, commits the user input and `Running`, and returns the turn and
+   checks inputs against the saved declaration, commits the user input and `Running`, and returns the turn and
    attempt IDs, accepted sequence and lease deadline. The attempt ID is the run ID.
 3. **Execute.** Forge Client runs Core's `PipelineRunner` with the selected `IChatClient`. It
    records the ordered model request before invoking the model. It records the raw reply before
@@ -196,7 +197,7 @@ supported configuration.
 
 Claude Code and Codex profiles can set `effort` to a quoted string. Forge forwards the value
 to the signed-in CLI, which owns accepted levels and defaults. The launcher omits the effort
-argument when the profile leaves it unset. The cloud launch record identifies the
+argument when the profile leaves it unset. The history definition identifies the
 provider and model.
 
 The model is passed as an `IChatClient` to Core's `DirectExpertRunner`. A future cloud model
