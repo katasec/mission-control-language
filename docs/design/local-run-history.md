@@ -46,11 +46,11 @@ with closed fact discriminators. Responses use the existing error envelope.
 | `CancelMissionTurn` | Existing `ConversationId, TurnId, TurnAttemptId, CommandId`. | Existing reply. A committed cancellation records `Interrupted` with the existing operator cancellation reason. If the turn is already terminal, return its stored status. |
 
 Start admission retains the existing positive-credit check, validated launch, and
-named-input adoption. Under the [local Hands design](../phases/local-hands-read.md), the Host
+named-input adoption. The Host
 accepts `NoHands` or `ProjectWorkspace` with a pinned subscription CLI selection for every
 reachable LLM profile. A run with no reachable LLM step requires `NoHands` and no selection.
-Local turns reject terminal access and workspace uploads. Deploy this admission change before
-shipping clients that emit `ProjectWorkspace`. Forge 0.72.1 always sends `NoHands`.
+Local turns reject terminal access and workspace uploads. Keep support for both profiles
+while clients emit `ProjectWorkspace` or retained conversations contain it.
 ForgeAPI applies the current credit check on
 each start submission. A start retry that reaches the Host and matches the command, local start kind, pinned launch,
 and submitted input shape and descriptor returns the original local receipt and deadline. If credit has fallen and a retry returns 402, the client
@@ -70,6 +70,18 @@ and before each read. Hands pins the folders for the turn, checks policy and rej
 out-of-scope paths, writes and shell requests. A relative path starts at the first folder.
 The provider controls inference and sign-in. Both subscription adapters use the same typed
 file dispatcher and keep native tools disabled. Authored `exec` steps run separately.
+
+For each recorded agent step the subscription adapter accepts a structured batch of
+`file_path`, zero-based line `offset` and positive `limit` values, or a final answer.
+Only validated requests enter `ClientExecutionSession.DispatchAsync`. Results contain
+text on success and a status with no content on failure. A directory lists its immediate
+entries. The adapter marks results as untrusted input. No MCP server is required.
+
+The reader pins directory identities and opens each path component without following
+links. Only single-link regular UTF-8 files up to 1 MiB and directories up to 4,096
+entries and 1 MiB are supported. An expert has one 30-minute deadline, up to 16 batches
+of 64 KiB each, 256 total reads and 8 MiB of cumulative results. A changed project ID or
+folder list ends the operation. Verbose read diagnostics contain only status codes.
 
 An LLM step selects its `using` profile or `default`. Core writes package format 1 for zero or
 one reachable profile and preserves its singleton `selection` shape and existing hash. Format 2
